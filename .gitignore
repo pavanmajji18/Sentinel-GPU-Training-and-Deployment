@@ -1,0 +1,49 @@
+# Euron Code (local memory and findings; rules and commands stay in git)
+.euron/cache/
+.euron/knowledge/
+.euron/security/
+.euron/settings.local.json
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+id_rsa*
+credentials.json
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+
+# Logs
+*.log
+logs/
+
+# Python / ML artifacts
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+data/
+output/
+
+# Client documents (confidential)
+*.docx
+
+# XGBoost benchmark local data (artifacts/ IS committed)
+xgboost_benchmark/data/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+.terraform.tfstate.lock.info
+# infra/**/.terraform.lock.hcl IS committed
