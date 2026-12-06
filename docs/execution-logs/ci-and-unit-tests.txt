@@ -1,0 +1,153 @@
+=== 1. Pre-deploy Configuration & Isolation Check (ops.py check) (exit=0) ===
+
+==> Checking configuration for sentinel-prod in ap-southeast-2
+  OK   aws found
+  OK   terraform found
+  OK   docker found
+  OK   GitHub CLI logged in (CI/CD variables + secrets will be set)
+  OK   AWS identity arn:aws:iam::271357389569:user/pavan-dev  region ap-southeast-2
+  OK   Hyperstack LoRA reachable on :8000
+  OK   Hyperstack XGBoost reachable on :8001
+  OK   Hyperstack QLoRA reachable on :8002
+  OK   existing sentinel-prod state found: this is an update of the same stack
+
+  ready to deploy
+
+
+=== 2. Stream & SQS Unit Tests (stream/tests) (exit=0) ===
+============================= test session starts =============================
+platform win32 -- Python 3.14.5, pytest-9.1.1, pluggy-1.6.0 -- C:\Users\pavan\AppData\Local\Python\pythoncore-3.14-64\python.exe
+cachedir: .pytest_cache
+rootdir: D:\Euron\Work and Learn Super 30\Fast-Track\3. Project Work\Sentinel Project\Resource Files Sentinel Project\RF11. Project-sentinal-gpu-training-of-model-main\Project-sentinal-gpu-training-of-model-main\stream
+configfile: pytest.ini
+plugins: platformdirs-4.14.5, anyio-4.16.0, langsmith-0.9.0
+collecting ... collected 20 items
+
+tests/test_stream.py::test_synthetic_events_have_ground_truth_and_scoreable_fields PASSED [  5%]
+tests/test_stream.py::test_fraud_patterns_look_risky PASSED              [ 10%]
+tests/test_stream.py::test_prompt_meta PASSED                            [ 15%]
+tests/test_stream.py::test_champion_decides_and_shadows_are_recorded PASSED [ 20%]
+tests/test_stream.py::test_fallback_when_champion_down_and_fail_closed PASSED [ 25%]
+tests/test_stream.py::test_action_text_for_non_fraud PASSED              [ 30%]
+tests/test_stream.py::test_store_summary_groups_and_model_quality PASSED [ 35%]
+tests/test_stream.py::test_metrics_counts PASSED                         [ 40%]
+tests/test_stream.py::test_api_without_streaming PASSED                  [ 45%]
+tests/test_stream.py::test_every_fraud_type_generates[account_takeover] PASSED [ 50%]
+tests/test_stream.py::test_every_fraud_type_generates[card_testing] PASSED [ 55%]
+tests/test_stream.py::test_every_fraud_type_generates[mule_account] PASSED [ 60%]
+tests/test_stream.py::test_every_fraud_type_generates[impossible_travel] PASSED [ 65%]
+tests/test_stream.py::test_mix_source_replays_dataset_and_falls_back PASSED [ 70%]
+tests/test_stream.py::test_traffic_starts_only_on_demand_and_stops PASSED [ 75%]
+tests/test_stream.py::test_kinesis_producer_and_reader_round_trip SKIPPED [ 80%]
+tests/test_stream.py::test_processor_scores_from_kinesis_and_rebuilds_after_restart SKIPPED [ 85%]
+tests/test_stream.py::test_sqs_producer_and_reader_round_trip SKIPPED    [ 90%]
+tests/test_stream.py::test_processor_scores_from_sqs SKIPPED (could ...) [ 95%]
+tests/test_stream.py::test_sqs_bus_and_processor_unit PASSED             [100%]
+
+======================== 16 passed, 4 skipped in 1.49s ========================
+
+
+=== 3. XGBoost Benchmark Tests (xgboost_benchmark/tests) (exit=0) ===
+============================= test session starts =============================
+platform win32 -- Python 3.14.5, pytest-9.1.1, pluggy-1.6.0 -- C:\Users\pavan\AppData\Local\Python\pythoncore-3.14-64\python.exe
+cachedir: .pytest_cache
+rootdir: D:\Euron\Work and Learn Super 30\Fast-Track\3. Project Work\Sentinel Project\Resource Files Sentinel Project\RF11. Project-sentinal-gpu-training-of-model-main\Project-sentinal-gpu-training-of-model-main
+configfile: pytest.ini
+plugins: platformdirs-4.14.5, anyio-4.16.0, langsmith-0.9.0
+collecting ... collected 5 items
+
+tests\test_xgb.py::test_parse_real_prompt PASSED                         [ 20%]
+tests\test_xgb.py::test_unknowns_become_nan PASSED                       [ 40%]
+tests\test_xgb.py::test_build_prompt_round_trip PASSED                   [ 60%]
+tests\test_xgb.py::test_train_writes_artifacts PASSED                    [ 80%]
+tests\test_xgb.py::test_server_endpoints PASSED                          [100%]
+
+============================== 5 passed in 2.79s ==============================
+
+
+=== 4. Dashboard Headless Tests (ui/tests) (exit=0) ===
+============================= test session starts =============================
+platform win32 -- Python 3.14.5, pytest-9.1.1, pluggy-1.6.0 -- C:\Users\pavan\AppData\Local\Python\pythoncore-3.14-64\python.exe
+cachedir: .pytest_cache
+rootdir: D:\Euron\Work and Learn Super 30\Fast-Track\3. Project Work\Sentinel Project\Resource Files Sentinel Project\RF11. Project-sentinal-gpu-training-of-model-main\Project-sentinal-gpu-training-of-model-main
+configfile: pytest.ini
+plugins: platformdirs-4.14.5, anyio-4.16.0, langsmith-0.9.0
+collecting ... collected 2 items
+
+ui/tests/test_ui.py::test_renders_offline PASSED                         [ 50%]
+ui/tests/test_ui.py::test_live_scoring_and_batch SKIPPED (set UI_TES...) [100%]
+
+======================== 1 passed, 1 skipped in 11.94s ========================
+
+
+=== 5. LLM Data, Metrics & Inference Tests (tests -m 'not smoke') (exit=0) ===
+============================= test session starts =============================
+platform win32 -- Python 3.14.5, pytest-9.1.1, pluggy-1.6.0 -- C:\Users\pavan\AppData\Local\Python\pythoncore-3.14-64\python.exe
+cachedir: .pytest_cache
+rootdir: D:\Euron\Work and Learn Super 30\Fast-Track\3. Project Work\Sentinel Project\Resource Files Sentinel Project\RF11. Project-sentinal-gpu-training-of-model-main\Project-sentinal-gpu-training-of-model-main
+configfile: pytest.ini
+plugins: platformdirs-4.14.5, anyio-4.16.0, langsmith-0.9.0
+collecting ... collected 15 items / 2 deselected / 13 selected
+
+tests/test_data.py::test_load_split_normalizes PASSED                    [  7%]
+tests/test_data.py::test_reason_vector_order PASSED                      [ 15%]
+tests/test_data.py::test_balance_keeps_all_fraud PASSED                  [ 23%]
+tests/test_data.py::test_stratified_sample PASSED                        [ 30%]
+tests/test_infer_logic.py::test_decide_bands PASSED                      [ 38%]
+tests/test_infer_logic.py::test_response_is_valid_json_schema PASSED     [ 46%]
+tests/test_infer_logic.py::test_explain_without_reasons PASSED           [ 53%]
+tests/test_infer_logic.py::test_build_prompt_matches_fmt_v1_sections PASSED [ 61%]
+tests/test_metrics.py::test_platt_monotonic_and_calibrated PASSED        [ 69%]
+tests/test_metrics.py::test_recall_threshold_hits_target PASSED          [ 76%]
+tests/test_metrics.py::test_precision_threshold_hits_target_when_reachable PASSED [ 84%]
+tests/test_metrics.py::test_perfect_separation_metrics PASSED            [ 92%]
+tests/test_metrics.py::test_calibrate_block_not_below_review PASSED      [100%]
+
+====================== 13 passed, 2 deselected in 1.40s =======================
+
+
+=== 6. Terraform Format Check (infra) (exit=0) ===
+
+
+=== 7. Terraform Validate (infra) (exit=0) ===
+Success! The configuration is valid.
+
+
+
+=== 8. Terraform Validate (infra/bootstrap) (exit=0) ===
+Success! The configuration is valid.
+
+
+
+=== 9. GitHub Actions CI Run Summary (exit=0) ===
+
+✓ main deploy · 47610781532
+Triggered via push about 23 minutes ago
+
+JOBS
+✓ ci / test (xgboost) in 29s (ID 145959746917)
+✓ ci / test (llm) in 49s (ID 145959747080)
+✓ ci / terraform in 28s (ID 145959747125)
+✓ ci / test (ui) in 44s (ID 145959747220)
+✓ ci / test (stream) in 33s (ID 145959747235)
+- deploy in 0s (ID 145959945653)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+ci / test (xgboost): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+ci / test (llm): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, hashicorp/setup-terraform@v3. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+ci / terraform: .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+ci / test (ui): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+ci / test (stream): .github#2
+
+
+For more information about a job, try: gh run view --job=<job-id>
+View this run on GitHub: https://github.com/pavanmajji18/Sentinel-GPU-Training-and-Deployment/actions/runs/47610781532

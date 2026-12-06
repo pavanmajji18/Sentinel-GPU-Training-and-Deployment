@@ -1,29 +1,61 @@
-# SENTINEL: real-time fraud scoring. Models on Hyperstack GPU → Amazon Kinesis → decision → action, dashboard on AWS (ap-south-1)
+# SENTINEL: Real-Time Payment Fraud Scoring & Champion/Challenger Streaming Platform
+
+**GPU Models on Hyperstack (RTX A4000) → Amazon SQS / Kinesis Data Streams → Champion/Shadow Scorer (ECS Fargate) → Decision & Action → Streamlit Analytics & CloudWatch**
+
+> **Verified Deployment & Proof of Work (`2026-12-06`):** Deployed cleanly in **AWS `ap-southeast-2` (Sydney)** using **Amazon SQS (`TF_VAR_stream_backend=sqs`)** for AWS Free Plan SCP compliance, scoring live traffic against **LoRA (`:8000`)**, **XGBoost GPU (`:8001`, Champion)**, and **QLoRA (`:8002`)** on Hyperstack (`149.36.0.206`). See full evidence in [`docs/architecture-and-compliance.md`](docs/architecture-and-compliance.md), [`docs/experimental-design-and-evaluation.md`](docs/experimental-design-and-evaluation.md), and [`docs/execution-logs/`](docs/execution-logs/).
 
 ```
-  Hyperstack GPU VM (all models)          AWS ap-south-1 / Mumbai (all Terraform, own VPC 10.40.0.0/16)
-  ┌────────────────────────────┐          ┌────────────────────────────────────────────────────────────────────┐
-  │ LoRA    API :8000          │          │ Kinesis Data Streams          ALB  /        → ui     :8501           │
-  │ XGBoost API :8001          │◀── HTTP ─┤  sentinel-prod-transactions        /live/*  → stream :8003           │
-  │ QLoRA   API :8002          │  + key   │  sentinel-prod-decisions       ECS Fargate: ONE task, 2 containers  │
-  │ hyperstack/pipeline.sh     │          │  (24 h retention, 1 shard)    ECR · S3 · SSM · CloudWatch · SNS      │
-  └────────────────────────────┘          └────────────────────────────────────────────────────────────────────┘
-  GitHub ── push to main ──▶ Actions: tests → build + push to ECR → terraform apply → Fargate rollout (OIDC, no AWS keys)
+  Hyperstack GPU VM (RTX A4000)            AWS ap-southeast-2 / Sydney (Terraform IaC, VPC 10.40.0.0/16)
+  ┌────────────────────────────┐          ┌──────────────────────────────────────────────────────────────────────┐
+  │ LoRA    API :8000 (shadow) │          │ Event Bus (SQS or Kinesis)       ALB  /        → ui     :8501        │
+  │ XGBoost API :8001 (champ)  │◀── HTTP ─┤  sentinel-prod-transactions          /live/*  → stream :8003        │
+  │ QLoRA   API :8002 (shadow) │  + key   │  sentinel-prod-decisions         ECS Fargate: ONE task, 2 containers │
+  │ hyperstack/pipeline.sh     │          │  (24h retention, SSE encrypted)  ECR · S3 · SSM · CloudWatch · SNS   │
+  └────────────────────────────┘          └──────────────────────────────────────────────────────────────────────┘
+  GitHub (main) ──▶ Actions: 4 pytest suites + terraform fmt/validate ──▶ OIDC Role (no AWS keys) ──▶ ECR + ECS
 ```
 
-* **All models run on the Hyperstack GPU VM**: LoRA, QLoRA and XGBoost are trained there and served from there.
-* **AWS (ap-south-1) only hosts the result**: the dashboard, the analytics, and the stream scorer that calls the Hyperstack
-  APIs. It is one ECS Fargate service and there are no EC2 instances.
-* **Streaming is Amazon Kinesis Data Streams**, in the same AWS account and region. Terraform creates two
-  encrypted streams (one shard each) with the rest of the stack, and destroys them. No third-party account or key is needed.
-* **Traffic flows only when you press Start** in the dashboard (**Live Flow** tab). Every transaction is scored by XGBoost
-  (champion), with LoRA and QLoRA scoring in shadow. Each decision triggers an action:
-  * `ALLOW`: non-fraud, approved, no further action.
-  * `REVIEW`: OTP step-up.
-  * `BLOCK`: card frozen, alert.
+* **All models run on the Hyperstack GPU VM**: Qwen2.5-0.5B-Instruct (LoRA & 4-bit NF4 QLoRA) and CUDA XGBoost are trained there and served behind `X-API-Key` authentication.
+* **AWS (`ap-southeast-2` SQS / `ap-south-1` Kinesis) hosts the streaming & control plane**: Application Load Balancer, Streamlit 8-tab evaluation & live-flow UI (`:8501`), FastAPI stream producer/scorer (`:8003`), S3 holdout replay dataset, SSM `SecureString` secrets, CloudWatch dashboard + 7 alarms, and SNS topics.
+* **Dual Event-Bus Backend (`stream_backend = "sqs" | "kinesis"`)**:
+  * `sqs` (`ap-southeast-2`): Provisioned SSE-encrypted queues `sentinel-prod-transactions` and `sentinel-prod-decisions` (`24h` retention) for AWS Free Plan SCP compliance. `SqsReader` uses `auto_ack=False` and deletes messages only after SQLite WAL `INSERT OR IGNORE` persistence.
+  * `kinesis` (`ap-south-1` default): Provisioned 1-shard KMS-encrypted streams with `TRIM_HORIZON` replay rebuild on task restart.
+* **Traffic flows only when you press Start** in the dashboard (**Live Flow** tab). Every transaction is scored concurrently across **XGBoost (champion)** and **LoRA / QLoRA (shadow)**. Fail-closed safety holds transactions for `REVIEW` if all scoring endpoints are unreachable (`NoModel` CloudWatch alarm -> SNS):
+  * `ALLOW` → `APPROVE`: non-fraud, approved, no further action.
+  * `REVIEW` → `STEP_UP_AUTH`: OTP step-up + analyst queue.
+  * `BLOCK` → `BLOCK_AND_ALERT`: card frozen, alert published to `sentinel-prod-decisions` + SNS `sentinel-prod-fraud-actions`.
 
-  Every record on the Kinesis stream `sentinel-prod-decisions` carries its action (downstream systems read it there),
-  and BLOCKs also go to SNS.
+---
+
+## Proof of Work & Verified Execution Results (`2026-12-06`)
+
+### 1. Model Training & Holdout Evaluation (Hyperstack NVIDIA RTX A4000 — `daring-einstein`)
+
+Trained on Supabase `sentinel-data/training/sft/*` chronological splits (`train`: Jan–Oct 2025, `72,050` rows / `438` fraud; `validation`: Nov–Dec 2025, `14,061` rows / `89` fraud; `holdout`: Jan–Feb 2026, `13,889` rows / `73` fraud, `0.53%` prevalence). Platt calibration and `REVIEW` (`recall >= 0.85`) / `BLOCK` (`precision >= 0.70`) thresholds were fit strictly on `validation` and frozen before `holdout`.
+
+| Model | Run ID | Train Time | Peak VRAM | Holdout PR-AUC | Holdout ROC-AUC | ECE (↓) | Recall @REVIEW | Prec @BLOCK | Reason F1 | Server p50 / p99 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **XGBoost (GPU CUDA)** | `xgb` | 159.0 s | CUDA | **0.2169** | 0.9737 | 0.00206 | 80.82% | 0.00% (`4` flagged) | — | **13.39 / 13.78 ms** |
+| **XGBoost (CPU Repo)** | `artifacts` | 12.6 s | CPU | 0.2152 | 0.9730 | 0.00193 | **86.30%** | **25.00%** (`4` flagged) | — | — |
+| **Qwen2.5-0.5B LoRA** | `20261206-033349-lora-hyperstack` | 870.7 s | **2.4 GiB** | 0.2016 | **0.9870** | **0.00104** | 84.93% | 22.22% (`27` flagged) | **0.9892** | 25.03 / 25.73 ms |
+| **Qwen2.5-0.5B QLoRA** | `20261206-035610-qlora-hyperstack` | 1,187.1 s | 2.6 GiB | 0.1826 | 0.9861 | 0.00114 | 84.93% | 14.29% (`49` flagged) | 0.9810 | 77.52 / 79.68 ms |
+
+* **200-Row Holdout Batch Benchmark (`fraud_ratio=0.3`, `60` fraud / `140` genuine):** LoRA (`25.86 ms/txn`, Recall `83.33%`, Precision `96.15%`, Prec@BLOCK `100%`), QLoRA (`33.07 ms/txn`, Recall `85.00%`, Precision `96.23%`, Prec@BLOCK `100%`), XGBoost GPU (`13.77 ms/txn`, Recall `81.67%`, Precision `96.08%`).
+* **Deployment Decision (`NO-GO` on Champion Replacement):** Both LoRA and QLoRA achieve superior ROC-AUC (`0.987` vs `0.974`), ~2x lower ECE, and `<80 ms` server p99 latency, but fall short of `OBJ-02` (`BLOCK` precision `>= 70%`), `OBJ-03` (`PR-AUC >= 0.80`), and `OBJ-04` (`+0.03` PR-AUC uplift over XGBoost). **XGBoost remains the Production Champion**, with **LoRA & QLoRA executing in concurrent Shadow Mode**.
+* **Visual Proof:** [`docs/evidence/train-sc1.png`](docs/evidence/train-sc1.png) · [`train-sc2.png`](docs/evidence/train-sc2.png) · [`train-sc3.png`](docs/evidence/train-sc3.png) · [`train-sc4.png`](docs/evidence/train-sc4.png)
+
+### 2. AWS SQS Streaming & Infrastructure Deployment (`ap-southeast-2`)
+
+* **Terraform Provisioning:** `47` main-stack resources + `3` bootstrap IAM OIDC resources applied cleanly (`0` failures).
+* **ECS Fargate Status:** Cluster `sentinel-prod`, Service `sentinel-prod-app` (`ACTIVE`, `1/1` running task, `sentinel-prod-app:2`, `FARGATE`), ALB `sentinel-prod-2058399715.ap-southeast-2.elb.amazonaws.com` (`/_stcore/health` `ok`, `/live/health` `{"status":"ok","stream":"connected"}`).
+* **End-to-End SQS Pipeline Verification:** Injected a 10-event `account_takeover` ring burst + 32 `MixSource` (`s3://sentinel-prod-data-271357389569/data/sft/holdout` + synthetic) transactions (`42` total). All `42` were consumed from `sentinel-prod-transactions`, scored by all 3 Hyperstack models (`0` errors), persisted to SQLite WAL, published to `sentinel-prod-decisions` (`ApproximateNumberOfMessages=42`), and emitted to CloudWatch namespace `Sentinel/prod` with all `7` CloudWatch Alarms in state `OK`.
+* **CI/CD Verification:** GitHub Actions workflow [`47610781532`](https://github.com/pavanmajji18/Sentinel-GPU-Training-and-Deployment/actions/runs/47610781532) passed all 5 CI jobs (`stream`, `xgboost`, `ui`, `llm`, `terraform`) + local `pytest` / `terraform fmt` / `terraform validate`.
+
+### 3. Detailed Documentation & Logs
+
+* [Architecture, SQS/Kinesis Design & Compliance Controls](docs/architecture-and-compliance.md)
+* [Experimental Design, Training Metrics & Decision Analysis](docs/experimental-design-and-evaluation.md)
+* [Raw Sanitized Execution Logs & JSON Artifacts](docs/execution-logs/) (`aws-sqs-deployment-summary.txt`, `hyperstack-training-summary.json`, `live-inference-benchmark.json`, `aws-live-e2e-sqs-verification.json`, `aws-inventory.json`, `ci-and-unit-tests.txt`)
 
 ---
 
@@ -60,10 +92,11 @@ environment.
 | 4 | AWS credentials | `aws configure` (IAM user with admin rights) or `aws login` | your PC, once |
 | 5 | GitHub CLI login | `gh auth login` | your PC, once |
 | 6 | *(optional)* `TF_VAR_alert_email` | Your email for CloudWatch alarms (confirm the link AWS sends) | `.env` on your PC |
-| 7 | *(optional)* `AWS_REGION` | Default `ap-south-1`. Only set it to deploy somewhere else. | `.env` on your PC |
+| 7 | *(optional)* `AWS_REGION` | Default `ap-south-1`. Set `ap-southeast-2` for AWS Free Plan home-region SCP compliance. | `.env` on your PC |
+| 8 | *(optional)* `TF_VAR_stream_backend` | `kinesis` (default) or `sqs` (for AWS Free Plan accounts where Kinesis is SCP-blocked). | `.env` on your PC |
 
 You do **not** create these, because Terraform does:
-* The Kinesis streams and their IAM permissions.
+* The streaming bus (Kinesis Data Streams or SQS queues) and its IAM permissions.
 * The control key for the Start/Stop buttons.
 * The secrets in SSM, and the GitHub variables and secrets for CI/CD.
 
@@ -85,7 +118,7 @@ You do **not** create these, because Terraform does:
 ### Step 2: Train and serve all models on the VM (one command, unattended)
 ```bash
 ssh ubuntu@<VM_IP>
-git clone https://github.com/euron-tech/Project-sentinal-gpu-training-of-model.git sentinel   # first time only
+git clone https://github.com/pavanmajji18/Sentinel-GPU-Training-and-Deployment.git sentinel   # first time only
 cd sentinel && git pull
 cp -n .env.example .env && nano .env        # first time only: SUPABASE_URL + SUPABASE_KEY
 bash hyperstack/pipeline.sh                 # runs in tmux; safe to close SSH
@@ -125,7 +158,7 @@ It runs these steps by itself (about 15–20 minutes the first time):
 3. **ECR**: create the image repositories.
 4. **Images**: build and push the `ui` and `stream` images.
 5. **Dataset**: copy the labelled dataset to S3.
-6. **Terraform apply**: Kinesis streams, VPC, ALB, ECS Fargate, CloudWatch, SNS.
+6. **Terraform apply**: Kinesis streams or SQS queues, VPC, ALB, ECS Fargate, CloudWatch, SNS.
 7. **Wait** until the service is healthy, then **print the URLs**.
 
 `python scripts/ops.py status` shows the URLs and health again at any time.

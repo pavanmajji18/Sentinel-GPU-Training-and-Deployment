@@ -1,0 +1,183 @@
+{
+  "terraform_outputs": {
+    "actions_topic_arn": {
+      "sensitive": false,
+      "type": "string",
+      "value": "arn:aws:sns:ap-southeast-2:271357389569:sentinel-prod-fraud-actions"
+    },
+    "alerts_topic_arn": {
+      "sensitive": false,
+      "type": "string",
+      "value": "arn:aws:sns:ap-southeast-2:271357389569:sentinel-prod-alerts"
+    },
+    "analytics_api": {
+      "sensitive": false,
+      "type": "string",
+      "value": "http://sentinel-prod-2058399715.ap-southeast-2.elb.amazonaws.com/live/api/summary?minutes=60"
+    },
+    "cloudwatch_dashboard": {
+      "sensitive": false,
+      "type": "string",
+      "value": "https://ap-southeast-2.console.aws.amazon.com/cloudwatch/home?region=ap-southeast-2#dashboards/dashboard/sentinel-prod"
+    },
+    "cluster": {
+      "sensitive": false,
+      "type": "string",
+      "value": "sentinel-prod"
+    },
+    "dashboard_url": {
+      "sensitive": false,
+      "type": "string",
+      "value": "http://sentinel-prod-2058399715.ap-southeast-2.elb.amazonaws.com"
+    },
+    "data_bucket": {
+      "sensitive": false,
+      "type": "string",
+      "value": "sentinel-prod-data-271357389569"
+    },
+    "ecr": {
+      "sensitive": false,
+      "type": [
+        "object",
+        {
+          "stream": "string",
+          "ui": "string",
+          "xgboost": "string"
+        }
+      ],
+      "value": {
+        "stream": "271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/stream",
+        "ui": "271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/ui",
+        "xgboost": "271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/xgboost"
+      }
+    },
+    "flow_url": {
+      "sensitive": false,
+      "type": "string",
+      "value": "http://sentinel-prod-2058399715.ap-southeast-2.elb.amazonaws.com/live/flow"
+    },
+    "kinesis_streams": {
+      "sensitive": false,
+      "type": [
+        "object",
+        {}
+      ],
+      "value": {}
+    },
+    "model_urls": {
+      "sensitive": false,
+      "type": [
+        "object",
+        {
+          "lora": "string",
+          "qlora": "string",
+          "xgb": "string"
+        }
+      ],
+      "value": {
+        "lora": "http://149.36.0.206:8000",
+        "qlora": "http://149.36.0.206:8002",
+        "xgb": "http://149.36.0.206:8001"
+      }
+    },
+    "services": {
+      "sensitive": false,
+      "type": [
+        "tuple",
+        [
+          "string"
+        ]
+      ],
+      "value": [
+        "sentinel-prod-app"
+      ]
+    },
+    "sqs_queues": {
+      "sensitive": false,
+      "type": [
+        "object",
+        {
+          "decisions": "string",
+          "transactions": "string"
+        }
+      ],
+      "value": {
+        "decisions": "sentinel-prod-decisions",
+        "transactions": "sentinel-prod-transactions"
+      }
+    }
+  },
+  "cloudwatch_alarms": [
+    {
+      "AlarmName": "sentinel-prod-alb-5xx",
+      "StateValue": "OK",
+      "Namespace": "AWS/ApplicationELB",
+      "MetricName": "HTTPCode_Target_5XX_Count",
+      "Threshold": 20.0
+    },
+    {
+      "AlarmName": "sentinel-prod-dashboard-unhealthy",
+      "StateValue": "OK",
+      "Namespace": "AWS/ApplicationELB",
+      "MetricName": "UnHealthyHostCount",
+      "Threshold": 0.0
+    },
+    {
+      "AlarmName": "sentinel-prod-fraud-spike",
+      "StateValue": "OK",
+      "Namespace": "Sentinel/prod",
+      "MetricName": "Blocked",
+      "Threshold": 60.0
+    },
+    {
+      "AlarmName": "sentinel-prod-models-unreachable",
+      "StateValue": "OK",
+      "Namespace": "Sentinel/prod",
+      "MetricName": "NoModel",
+      "Threshold": 0.0
+    },
+    {
+      "AlarmName": "sentinel-prod-sqs-oldest-message-age",
+      "StateValue": "OK",
+      "Namespace": "AWS/SQS",
+      "MetricName": "ApproximateAgeOfOldestMessage",
+      "Threshold": 60.0
+    },
+    {
+      "AlarmName": "sentinel-prod-task-cpu-high",
+      "StateValue": "OK",
+      "Namespace": "AWS/ECS",
+      "MetricName": "CPUUtilization",
+      "Threshold": 85.0
+    },
+    {
+      "AlarmName": "sentinel-prod-task-memory-high",
+      "StateValue": "OK",
+      "Namespace": "AWS/ECS",
+      "MetricName": "MemoryUtilization",
+      "Threshold": 85.0
+    }
+  ],
+  "ecs_service": {
+    "serviceName": "sentinel-prod-app",
+    "status": "ACTIVE",
+    "desiredCount": 1,
+    "runningCount": 1,
+    "launchType": "FARGATE",
+    "taskDefinition": "arn:aws:ecs:ap-southeast-2:271357389569:task-definition/sentinel-prod-app:2"
+  },
+  "ecr_repositories": [
+    {
+      "repositoryName": "sentinel-prod/xgboost",
+      "repositoryUri": "271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/xgboost"
+    },
+    {
+      "repositoryName": "sentinel-prod/ui",
+      "repositoryUri": "271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/ui"
+    },
+    {
+      "repositoryName": "sentinel-prod/stream",
+      "repositoryUri": "271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/stream"
+    }
+  ]
+}

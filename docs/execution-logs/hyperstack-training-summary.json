@@ -1,0 +1,873 @@
+{
+  "lora": {
+    "kind": "llm",
+    "model": "Qwen/Qwen2.5-0.5B-Instruct + LORA",
+    "run": "20261206-033349-lora-hyperstack",
+    "info": {
+      "base_model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "method": "lora",
+      "device": "NVIDIA RTX A4000",
+      "host": "daring-einstein",
+      "train_runtime_s": 870.7,
+      "train_loss": 0.3166058680770413,
+      "train_rows": 4818,
+      "max_length": 512,
+      "reason_codes": [
+        "R01_NEW_DEVICE",
+        "R02_GEO_MISMATCH",
+        "R03_ODD_HOUR",
+        "R04_FAILED_ATTEMPTS",
+        "R05_AMOUNT_SPIKE",
+        "R06_NEW_ACCOUNT",
+        "R07_VELOCITY",
+        "R08_HIGH_RISK_MCC"
+      ]
+    },
+    "calibration": {
+      "method": "platt",
+      "a": 0.5585805177688599,
+      "b": -3.2349088191986084,
+      "review_threshold": 0.09396796535173975,
+      "block_threshold": 0.2935100161003073,
+      "target_recall": 0.85,
+      "target_precision": 0.7
+    },
+    "metrics": {
+      "validation": {
+        "calibrated": {
+          "rows": 14061,
+          "fraud_rows": 89,
+          "pr_auc": 0.23680022671720732,
+          "roc_auc": 0.9863414630223528,
+          "ece": 0.0012066313102343706,
+          "at_review": {
+            "threshold": 0.09396796535173975,
+            "flagged": 353,
+            "precision": 0.21529745042492918,
+            "recall": 0.8539325842696629,
+            "false_positive_rate": 0.019825365015745777
+          },
+          "at_block": {
+            "threshold": 0.2935100161003073,
+            "flagged": 31,
+            "precision": 0.3225806451612903,
+            "recall": 0.11235955056179775,
+            "false_positive_rate": 0.001503006012024048
+          }
+        },
+        "reasons": {
+          "micro_f1": 0.9891455862525993,
+          "per_code_f1": {
+            "R01_NEW_DEVICE": 0.9949385394070861,
+            "R02_GEO_MISMATCH": 0.999123729407641,
+            "R03_ODD_HOUR": 0.9971070395371263,
+            "R04_FAILED_ATTEMPTS": 0.9965609476499809,
+            "R05_AMOUNT_SPIKE": 0.6625615763546798,
+            "R06_NEW_ACCOUNT": 0.0,
+            "R07_VELOCITY": 0.9898705683736635,
+            "R08_HIGH_RISK_MCC": 0.9997592681752527
+          }
+        }
+      },
+      "holdout": {
+        "calibrated": {
+          "rows": 13889,
+          "fraud_rows": 73,
+          "pr_auc": 0.20160325812783106,
+          "roc_auc": 0.9870380579197436,
+          "ece": 0.0010373323115347062,
+          "at_review": {
+            "threshold": 0.09396796535173975,
+            "flagged": 342,
+            "precision": 0.18128654970760233,
+            "recall": 0.8493150684931506,
+            "false_positive_rate": 0.02026635784597568
+          },
+          "at_block": {
+            "threshold": 0.2935100161003073,
+            "flagged": 27,
+            "precision": 0.2222222222222222,
+            "recall": 0.0821917808219178,
+            "false_positive_rate": 0.001519976838448176
+          }
+        },
+        "reasons": {
+          "micro_f1": 0.9891520103402114,
+          "per_code_f1": {
+            "R01_NEW_DEVICE": 0.9977186311787072,
+            "R02_GEO_MISMATCH": 0.9995180300573983,
+            "R03_ODD_HOUR": 0.9982504373906523,
+            "R04_FAILED_ATTEMPTS": 0.9931644551668677,
+            "R05_AMOUNT_SPIKE": 0.6459627329192547,
+            "R06_NEW_ACCOUNT": 0.0,
+            "R07_VELOCITY": 0.9898768809849521,
+            "R08_HIGH_RISK_MCC": 0.9998770138974296
+          }
+        }
+      }
+    },
+    "loss_curve": [
+      {
+        "step": 10,
+        "loss": 5.6423
+      },
+      {
+        "step": 20,
+        "loss": 0.5957
+      },
+      {
+        "step": 30,
+        "loss": 1.0072
+      },
+      {
+        "step": 40,
+        "loss": 0.4704
+      },
+      {
+        "step": 50,
+        "loss": 0.6338
+      },
+      {
+        "step": 60,
+        "loss": 0.6715
+      },
+      {
+        "step": 70,
+        "loss": 0.2974
+      },
+      {
+        "step": 80,
+        "loss": 0.401
+      },
+      {
+        "step": 90,
+        "loss": 0.4304
+      },
+      {
+        "step": 100,
+        "loss": 0.2971
+      },
+      {
+        "step": 110,
+        "loss": 0.3126
+      },
+      {
+        "step": 120,
+        "loss": 0.3348
+      },
+      {
+        "step": 130,
+        "loss": 0.3501
+      },
+      {
+        "step": 140,
+        "loss": 0.2511
+      },
+      {
+        "step": 150,
+        "loss": 0.2822
+      },
+      {
+        "step": 160,
+        "loss": 0.2847
+      },
+      {
+        "step": 170,
+        "loss": 0.216
+      },
+      {
+        "step": 180,
+        "loss": 0.2495
+      },
+      {
+        "step": 190,
+        "loss": 0.2584
+      },
+      {
+        "step": 200,
+        "loss": 0.2254
+      },
+      {
+        "step": 210,
+        "loss": 0.4241
+      },
+      {
+        "step": 220,
+        "loss": 0.2219
+      },
+      {
+        "step": 230,
+        "loss": 0.1841
+      },
+      {
+        "step": 240,
+        "loss": 0.0961
+      },
+      {
+        "step": 250,
+        "loss": 0.2323
+      },
+      {
+        "step": 260,
+        "loss": 0.2706
+      },
+      {
+        "step": 270,
+        "loss": 0.1595
+      },
+      {
+        "step": 280,
+        "loss": 0.1246
+      },
+      {
+        "step": 290,
+        "loss": 0.2372
+      },
+      {
+        "step": 300,
+        "loss": 0.1621
+      },
+      {
+        "step": 310,
+        "loss": 0.111
+      },
+      {
+        "step": 320,
+        "loss": 0.1616
+      },
+      {
+        "step": 330,
+        "loss": 0.1196
+      },
+      {
+        "step": 340,
+        "loss": 0.1356
+      },
+      {
+        "step": 350,
+        "loss": 0.188
+      },
+      {
+        "step": 360,
+        "loss": 0.1046
+      },
+      {
+        "step": 370,
+        "loss": 0.1112
+      },
+      {
+        "step": 380,
+        "loss": 0.0974
+      },
+      {
+        "step": 390,
+        "loss": 0.1327
+      },
+      {
+        "step": 400,
+        "loss": 0.1889
+      },
+      {
+        "step": 410,
+        "loss": 0.2006
+      },
+      {
+        "step": 420,
+        "loss": 0.1292
+      },
+      {
+        "step": 430,
+        "loss": 0.1222
+      },
+      {
+        "step": 440,
+        "loss": 0.1518
+      },
+      {
+        "step": 450,
+        "loss": 0.1124
+      },
+      {
+        "step": 460,
+        "loss": 0.0933
+      },
+      {
+        "step": 470,
+        "loss": 0.1868
+      },
+      {
+        "step": 480,
+        "loss": 0.0997
+      },
+      {
+        "step": 490,
+        "loss": 0.2322
+      },
+      {
+        "step": 500,
+        "loss": 0.029
+      },
+      {
+        "step": 510,
+        "loss": 0.1016
+      },
+      {
+        "step": 520,
+        "loss": 0.1404
+      },
+      {
+        "step": 530,
+        "loss": 0.1408
+      },
+      {
+        "step": 540,
+        "loss": 0.0581
+      },
+      {
+        "step": 550,
+        "loss": 0.1212
+      },
+      {
+        "step": 560,
+        "loss": 0.0344
+      },
+      {
+        "step": 570,
+        "loss": 0.1814
+      },
+      {
+        "step": 580,
+        "loss": 0.0971
+      },
+      {
+        "step": 590,
+        "loss": 0.0871
+      },
+      {
+        "step": 600,
+        "loss": 0.1198
+      }
+    ]
+  },
+  "xgb": {
+    "kind": "xgboost",
+    "model": "XGBoost 3.4.1 (hist, depth 5)",
+    "run": "xgb",
+    "info": {
+      "best_iteration": 1348,
+      "train_rows": 72050,
+      "train_fraud": 438,
+      "train_runtime_s": 159.0,
+      "host": "daring-einstein",
+      "xgboost": "3.4.1",
+      "device": "cuda"
+    },
+    "calibration": {
+      "method": "platt",
+      "a": 0.6218293309211731,
+      "b": -1.1936272382736206,
+      "review_threshold": 0.05627536691929303,
+      "block_threshold": 0.6248893170925599,
+      "target_recall": 0.85,
+      "target_precision": 0.7
+    },
+    "metrics": {
+      "validation": {
+        "calibrated": {
+          "rows": 14061,
+          "fraud_rows": 89,
+          "pr_auc": 0.28169871066799895,
+          "roc_auc": 0.9874130283037986,
+          "ece": 0.002089604959775365,
+          "at_review": {
+            "threshold": 0.05627536691929303,
+            "flagged": 323,
+            "precision": 0.23529411764705882,
+            "recall": 0.8539325842696629,
+            "false_positive_rate": 0.017678213569997138
+          },
+          "at_block": {
+            "threshold": 0.6248893170925599,
+            "flagged": 6,
+            "precision": 0.6666666666666666,
+            "recall": 0.0449438202247191,
+            "false_positive_rate": 0.000143143429716576
+          }
+        }
+      },
+      "holdout": {
+        "calibrated": {
+          "rows": 13889,
+          "fraud_rows": 73,
+          "pr_auc": 0.21685157348300269,
+          "roc_auc": 0.9736656328576754,
+          "ece": 0.0020580635804545422,
+          "at_review": {
+            "threshold": 0.05627536691929303,
+            "flagged": 324,
+            "precision": 0.18209876543209877,
+            "recall": 0.8082191780821918,
+            "false_positive_rate": 0.019180660104226983
+          },
+          "at_block": {
+            "threshold": 0.6248893170925599,
+            "flagged": 4,
+            "precision": 0.0,
+            "recall": 0.0,
+            "false_positive_rate": 0.00028951939779965256
+          }
+        }
+      }
+    },
+    "feature_importance": {
+      "fails_24h": 0.32629164953228,
+      "amt_ratio": 0.27598729027461333,
+      "amt_vs_hist_max": 0.05246684518654784,
+      "txns_1h": 0.04202443440876628,
+      "amt": 0.032999276201505855,
+      "hour": 0.03241370126723535,
+      "age": 0.026235897342678016,
+      "acct_age_days": 0.025548249110267998,
+      "amount_24h": 0.02194137602884361,
+      "hist_max_amt": 0.02178918736947449,
+      "avg_90d": 0.016404095578629412,
+      "hist_n": 0.014741777071035165,
+      "txns_30d": 0.014465554241260047,
+      "hist_mean_amt": 0.014313576306465528,
+      "hist_n_cities": 0.01299312470522741,
+      "weekday": 0.012675845142235579,
+      "hist_n_24h": 0.01145198378570589,
+      "mcc": 0.009461025131853993,
+      "dist_km": 0.007189683945124379,
+      "hist_same_mcc": 0.0066607256466590286,
+      "channel": 0.006447008783099981,
+      "hist_recency_days": 0.005609875487612956,
+      "new_device": 0.0031202847517246553,
+      "night": 0.002711148028694481,
+      "new_city": 0.001779940329195174,
+      "device_users_7d": 0.0016714483605133532,
+      "hist_city_seen": 0.0004669226694997858,
+      "geo_mismatch": 0.00013807331325041416
+    }
+  },
+  "qlora": {
+    "kind": "llm",
+    "model": "Qwen/Qwen2.5-0.5B-Instruct + QLORA",
+    "run": "20261206-035610-qlora-hyperstack",
+    "info": {
+      "base_model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "method": "qlora",
+      "device": "NVIDIA RTX A4000",
+      "host": "daring-einstein",
+      "train_runtime_s": 1187.1,
+      "train_loss": 0.3462330396009597,
+      "train_rows": 4818,
+      "max_length": 512,
+      "reason_codes": [
+        "R01_NEW_DEVICE",
+        "R02_GEO_MISMATCH",
+        "R03_ODD_HOUR",
+        "R04_FAILED_ATTEMPTS",
+        "R05_AMOUNT_SPIKE",
+        "R06_NEW_ACCOUNT",
+        "R07_VELOCITY",
+        "R08_HIGH_RISK_MCC"
+      ]
+    },
+    "calibration": {
+      "method": "platt",
+      "a": 0.5742452144622803,
+      "b": -3.2220160961151123,
+      "review_threshold": 0.0727910325824224,
+      "block_threshold": 0.2821123226364291,
+      "target_recall": 0.85,
+      "target_precision": 0.7
+    },
+    "metrics": {
+      "validation": {
+        "calibrated": {
+          "rows": 14061,
+          "fraud_rows": 89,
+          "pr_auc": 0.2392082411144513,
+          "roc_auc": 0.9862755205434947,
+          "ece": 0.0006323232523250895,
+          "at_review": {
+            "threshold": 0.0727910325824224,
+            "flagged": 373,
+            "precision": 0.2037533512064343,
+            "recall": 0.8539325842696629,
+            "false_positive_rate": 0.021256799312911537
+          },
+          "at_block": {
+            "threshold": 0.2821123226364291,
+            "flagged": 61,
+            "precision": 0.3114754098360656,
+            "recall": 0.21348314606741572,
+            "false_positive_rate": 0.003006012024048096
+          }
+        },
+        "reasons": {
+          "micro_f1": 0.9808093545798464,
+          "per_code_f1": {
+            "R01_NEW_DEVICE": 0.9963898916967509,
+            "R02_GEO_MISMATCH": 0.9942776652874373,
+            "R03_ODD_HOUR": 0.9954249939802552,
+            "R04_FAILED_ATTEMPTS": 0.9684129429892142,
+            "R05_AMOUNT_SPIKE": 0.5866666666666667,
+            "R06_NEW_ACCOUNT": 0.0,
+            "R07_VELOCITY": 0.9523012552301255,
+            "R08_HIGH_RISK_MCC": 0.9993985324191026
+          }
+        }
+      },
+      "holdout": {
+        "calibrated": {
+          "rows": 13889,
+          "fraud_rows": 73,
+          "pr_auc": 0.1826272108715823,
+          "roc_auc": 0.9861372758207677,
+          "ece": 0.0011383060625429244,
+          "at_review": {
+            "threshold": 0.0727910325824224,
+            "flagged": 369,
+            "precision": 0.16802168021680217,
+            "recall": 0.8493150684931506,
+            "false_positive_rate": 0.022220613781123336
+          },
+          "at_block": {
+            "threshold": 0.2821123226364291,
+            "flagged": 49,
+            "precision": 0.14285714285714285,
+            "recall": 0.0958904109589041,
+            "false_positive_rate": 0.003039953676896352
+          }
+        },
+        "reasons": {
+          "micro_f1": 0.9809722222222222,
+          "per_code_f1": {
+            "R01_NEW_DEVICE": 0.9954476479514416,
+            "R02_GEO_MISMATCH": 0.994763937167246,
+            "R03_ODD_HOUR": 0.9955112219451372,
+            "R04_FAILED_ATTEMPTS": 0.9703613479496549,
+            "R05_AMOUNT_SPIKE": 0.5786666666666667,
+            "R06_NEW_ACCOUNT": 0.0,
+            "R07_VELOCITY": 0.9520455161202926,
+            "R08_HIGH_RISK_MCC": 0.9996310416922888
+          }
+        }
+      }
+    },
+    "loss_curve": [
+      {
+        "step": 10,
+        "loss": 6.4323
+      },
+      {
+        "step": 20,
+        "loss": 0.4894
+      },
+      {
+        "step": 30,
+        "loss": 0.8192
+      },
+      {
+        "step": 40,
+        "loss": 0.553
+      },
+      {
+        "step": 50,
+        "loss": 1.01
+      },
+      {
+        "step": 60,
+        "loss": 0.6607
+      },
+      {
+        "step": 70,
+        "loss": 0.3598
+      },
+      {
+        "step": 80,
+        "loss": 0.2587
+      },
+      {
+        "step": 90,
+        "loss": 0.4915
+      },
+      {
+        "step": 100,
+        "loss": 0.2711
+      },
+      {
+        "step": 110,
+        "loss": 0.2411
+      },
+      {
+        "step": 120,
+        "loss": 0.3515
+      },
+      {
+        "step": 130,
+        "loss": 0.302
+      },
+      {
+        "step": 140,
+        "loss": 0.2571
+      },
+      {
+        "step": 150,
+        "loss": 0.2968
+      },
+      {
+        "step": 160,
+        "loss": 0.2878
+      },
+      {
+        "step": 170,
+        "loss": 0.2886
+      },
+      {
+        "step": 180,
+        "loss": 0.2465
+      },
+      {
+        "step": 190,
+        "loss": 0.28
+      },
+      {
+        "step": 200,
+        "loss": 0.25
+      },
+      {
+        "step": 210,
+        "loss": 0.2496
+      },
+      {
+        "step": 220,
+        "loss": 0.2704
+      },
+      {
+        "step": 230,
+        "loss": 0.2205
+      },
+      {
+        "step": 240,
+        "loss": 0.1505
+      },
+      {
+        "step": 250,
+        "loss": 0.185
+      },
+      {
+        "step": 260,
+        "loss": 0.3542
+      },
+      {
+        "step": 270,
+        "loss": 0.1842
+      },
+      {
+        "step": 280,
+        "loss": 0.1764
+      },
+      {
+        "step": 290,
+        "loss": 0.4107
+      },
+      {
+        "step": 300,
+        "loss": 0.2678
+      },
+      {
+        "step": 310,
+        "loss": 0.1367
+      },
+      {
+        "step": 320,
+        "loss": 0.1869
+      },
+      {
+        "step": 330,
+        "loss": 0.2958
+      },
+      {
+        "step": 340,
+        "loss": 0.16
+      },
+      {
+        "step": 350,
+        "loss": 0.1706
+      },
+      {
+        "step": 360,
+        "loss": 0.1401
+      },
+      {
+        "step": 370,
+        "loss": 0.1729
+      },
+      {
+        "step": 380,
+        "loss": 0.0797
+      },
+      {
+        "step": 390,
+        "loss": 0.1448
+      },
+      {
+        "step": 400,
+        "loss": 0.1706
+      },
+      {
+        "step": 410,
+        "loss": 0.2161
+      },
+      {
+        "step": 420,
+        "loss": 0.1128
+      },
+      {
+        "step": 430,
+        "loss": 0.1502
+      },
+      {
+        "step": 440,
+        "loss": 0.1534
+      },
+      {
+        "step": 450,
+        "loss": 0.1465
+      },
+      {
+        "step": 460,
+        "loss": 0.1338
+      },
+      {
+        "step": 470,
+        "loss": 0.1788
+      },
+      {
+        "step": 480,
+        "loss": 0.1068
+      },
+      {
+        "step": 490,
+        "loss": 0.2293
+      },
+      {
+        "step": 500,
+        "loss": 0.0592
+      },
+      {
+        "step": 510,
+        "loss": 0.1067
+      },
+      {
+        "step": 520,
+        "loss": 0.1294
+      },
+      {
+        "step": 530,
+        "loss": 0.1291
+      },
+      {
+        "step": 540,
+        "loss": 0.0811
+      },
+      {
+        "step": 550,
+        "loss": 0.1464
+      },
+      {
+        "step": 560,
+        "loss": 0.0443
+      },
+      {
+        "step": 570,
+        "loss": 0.1935
+      },
+      {
+        "step": 580,
+        "loss": 0.1029
+      },
+      {
+        "step": 590,
+        "loss": 0.0919
+      },
+      {
+        "step": 600,
+        "loss": 0.1085
+      }
+    ]
+  },
+  "xgb_cpu_baseline": {
+    "kind": "xgboost",
+    "model": "XGBoost 3.4.1 (hist, depth 5, CPU)",
+    "run": "xgboost_benchmark/artifacts",
+    "info": {
+      "best_iteration": 1154,
+      "train_rows": 72050,
+      "train_fraud": 438,
+      "train_runtime_s": 12.6,
+      "host": "DESKTOP-01LQRQB",
+      "xgboost": "3.4.1"
+    },
+    "calibration": {
+      "method": "platt",
+      "a": 0.6480988264083862,
+      "b": -1.250596046447754,
+      "review_threshold": 0.051564272798001874,
+      "block_threshold": 0.601732027465191,
+      "target_recall": 0.85,
+      "target_precision": 0.7
+    },
+    "metrics": {
+      "validation": {
+        "calibrated": {
+          "rows": 14061,
+          "fraud_rows": 89,
+          "pr_auc": 0.2797069667516866,
+          "roc_auc": 0.9876036181512302,
+          "ece": 0.001999786615738629,
+          "at_review": {
+            "threshold": 0.051564272798001874,
+            "flagged": 349,
+            "precision": 0.2177650429799427,
+            "recall": 0.8539325842696629,
+            "false_positive_rate": 0.019539078156312624
+          },
+          "at_block": {
+            "threshold": 0.601732027465191,
+            "flagged": 7,
+            "precision": 0.7142857142857143,
+            "recall": 0.056179775280898875,
+            "false_positive_rate": 0.000143143429716576
+          }
+        }
+      },
+      "holdout": {
+        "calibrated": {
+          "rows": 13889,
+          "fraud_rows": 73,
+          "pr_auc": 0.21521629533495473,
+          "roc_auc": 0.9729924011073124,
+          "ece": 0.0019259795225969542,
+          "at_review": {
+            "threshold": 0.051564272798001874,
+            "flagged": 344,
+            "precision": 0.18313953488372092,
+            "recall": 0.863013698630137,
+            "false_positive_rate": 0.020338737695425595
+          },
+          "at_block": {
+            "threshold": 0.601732027465191,
+            "flagged": 4,
+            "precision": 0.25,
+            "recall": 0.0136986301369863,
+            "false_positive_rate": 0.00021713954834973943
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,404 @@
+{
+  "measured_at_utc": "2026-12-06T04:55:00Z",
+  "target_host": "149.36.0.206 (Hyperstack NVIDIA RTX A4000)",
+  "endpoints": {
+    "lora": ":8000",
+    "xgb": ":8001",
+    "qlora": ":8002"
+  },
+  "latency_10_warm_single_calls": {
+    "lora": {
+      "n": 10,
+      "server_ms_list": [
+        25.17,
+        24.95,
+        25.38,
+        24.7,
+        25.18,
+        24.77,
+        24.37,
+        25.11,
+        24.85,
+        25.73
+      ],
+      "server_p50_ms": 25.03,
+      "server_p99_ms": 25.73,
+      "rtt_p50_ms": 369.55,
+      "rtt_p99_ms": 1350.36
+    },
+    "xgb": {
+      "n": 10,
+      "server_ms_list": [
+        13.5,
+        13.28,
+        13.32,
+        13.5,
+        13.16,
+        13.41,
+        13.38,
+        13.54,
+        13.27,
+        13.78
+      ],
+      "server_p50_ms": 13.39,
+      "server_p99_ms": 13.78,
+      "rtt_p50_ms": 373.02,
+      "rtt_p99_ms": 1683.91
+    },
+    "qlora": {
+      "n": 10,
+      "server_ms_list": [
+        77.31,
+        79.68,
+        77.79,
+        79.3,
+        77.16,
+        77.23,
+        76.25,
+        77.72,
+        79.12,
+        77.26
+      ],
+      "server_p50_ms": 77.52,
+      "server_p99_ms": 79.68,
+      "rtt_p50_ms": 477.08,
+      "rtt_p99_ms": 1449.75
+    }
+  },
+  "curated_scenarios": [
+    {
+      "name": "Everyday grocery (UPI)",
+      "expect": "ALLOW",
+      "transaction_id": "SCN_001",
+      "lora": {
+        "transaction_id": "SCN_001",
+        "fraud_probability": 1.2e-05,
+        "decision": "ALLOW",
+        "confidence": 1.0,
+        "reason_codes": [],
+        "explanation": "No strong risk signals observed.",
+        "server_ms": 343.59,
+        "rtt_ms": 2251.16
+      },
+      "xgb": {
+        "transaction_id": "SCN_001",
+        "fraud_probability": 0.000176,
+        "decision": "ALLOW",
+        "confidence": 0.9998,
+        "reason_codes": [],
+        "explanation": "No strong risk signals observed.",
+        "server_ms": 16.84,
+        "rtt_ms": 614.41
+      },
+      "qlora": {
+        "transaction_id": "SCN_001",
+        "fraud_probability": 0.000107,
+        "decision": "ALLOW",
+        "confidence": 0.9999,
+        "reason_codes": [],
+        "explanation": "No strong risk signals observed.",
+        "server_ms": 462.32,
+        "rtt_ms": 1019.5
+      }
+    },
+    {
+      "name": "Regular food order (card)",
+      "expect": "ALLOW",
+      "transaction_id": "SCN_002",
+      "lora": {
+        "transaction_id": "SCN_002",
+        "fraud_probability": 1e-05,
+        "decision": "ALLOW",
+        "confidence": 1.0,
+        "reason_codes": [],
+        "explanation": "No strong risk signals observed.",
+        "server_ms": 25.54,
+        "rtt_ms": 619.18
+      },
+      "xgb": {
+        "transaction_id": "SCN_002",
+        "fraud_probability": 0.000576,
+        "decision": "ALLOW",
+        "confidence": 0.9994,
+        "reason_codes": [],
+        "explanation": "No strong risk signals observed.",
+        "server_ms": 13.33,
+        "rtt_ms": 614.06
+      },
+      "qlora": {
+        "transaction_id": "SCN_002",
+        "fraud_probability": 0.000111,
+        "decision": "ALLOW",
+        "confidence": 0.9999,
+        "reason_codes": [],
+        "explanation": "No strong risk signals observed.",
+        "server_ms": 79.02,
+        "rtt_ms": 614.6
+      }
+    },
+    {
+      "name": "3 AM electronics, new device, after failed attempts",
+      "expect": "BLOCK",
+      "transaction_id": "SCN_003",
+      "lora": {
+        "transaction_id": "SCN_003",
+        "fraud_probability": 0.117843,
+        "decision": "REVIEW",
+        "confidence": 0.8822,
+        "reason_codes": [
+          "R02_GEO_MISMATCH",
+          "R03_ODD_HOUR",
+          "R04_FAILED_ATTEMPTS",
+          "R05_AMOUNT_SPIKE",
+          "R08_HIGH_RISK_MCC"
+        ],
+        "explanation": "Sent to review: location differs from merchant/home city, unusual hour, recent failed attempts, amount far above the customer's average, high-risk merchant category.",
+        "server_ms": 23.9,
+        "rtt_ms": 446.48
+      },
+      "xgb": {
+        "transaction_id": "SCN_003",
+        "fraud_probability": 0.479555,
+        "decision": "REVIEW",
+        "confidence": 0.5204,
+        "reason_codes": [
+          "R05_AMOUNT_SPIKE",
+          "R04_FAILED_ATTEMPTS",
+          "R01_NEW_DEVICE",
+          "R03_ODD_HOUR"
+        ],
+        "explanation": "Sent to review: amount far above the customer's average, recent failed attempts, new device, unusual hour.",
+        "server_ms": 14.79,
+        "rtt_ms": 433.12
+      },
+      "qlora": {
+        "transaction_id": "SCN_003",
+        "fraud_probability": 0.145734,
+        "decision": "REVIEW",
+        "confidence": 0.8543,
+        "reason_codes": [
+          "R02_GEO_MISMATCH",
+          "R03_ODD_HOUR",
+          "R04_FAILED_ATTEMPTS",
+          "R05_AMOUNT_SPIKE",
+          "R08_HIGH_RISK_MCC"
+        ],
+        "explanation": "Sent to review: location differs from merchant/home city, unusual hour, recent failed attempts, amount far above the customer's average, high-risk merchant category.",
+        "server_ms": 80.14,
+        "rtt_ms": 553.44
+      }
+    },
+    {
+      "name": "Gift-card burst (velocity)",
+      "expect": "REVIEW",
+      "transaction_id": "SCN_004",
+      "lora": {
+        "transaction_id": "SCN_004",
+        "fraud_probability": 0.005787,
+        "decision": "ALLOW",
+        "confidence": 0.9942,
+        "reason_codes": [
+          "R05_AMOUNT_SPIKE",
+          "R08_HIGH_RISK_MCC"
+        ],
+        "explanation": "Allowed despite amount far above the customer's average, high-risk merchant category.",
+        "server_ms": 25.33,
+        "rtt_ms": 610.61
+      },
+      "xgb": {
+        "transaction_id": "SCN_004",
+        "fraud_probability": 0.000508,
+        "decision": "ALLOW",
+        "confidence": 0.9995,
+        "reason_codes": [],
+        "explanation": "No strong risk signals observed.",
+        "server_ms": 13.35,
+        "rtt_ms": 501.17
+      },
+      "qlora": {
+        "transaction_id": "SCN_004",
+        "fraud_probability": 0.000769,
+        "decision": "ALLOW",
+        "confidence": 0.9992,
+        "reason_codes": [
+          "R08_HIGH_RISK_MCC"
+        ],
+        "explanation": "Allowed despite high-risk merchant category.",
+        "server_ms": 81.53,
+        "rtt_ms": 445.86
+      }
+    },
+    {
+      "name": "Brand-new account, large travel booking",
+      "expect": "REVIEW",
+      "transaction_id": "SCN_005",
+      "lora": {
+        "transaction_id": "SCN_005",
+        "fraud_probability": 0.001006,
+        "decision": "ALLOW",
+        "confidence": 0.999,
+        "reason_codes": [
+          "R01_NEW_DEVICE",
+          "R02_GEO_MISMATCH",
+          "R03_ODD_HOUR"
+        ],
+        "explanation": "Allowed despite new device, location differs from merchant/home city, unusual hour.",
+        "server_ms": 23.39,
+        "rtt_ms": 1486.28
+      },
+      "xgb": {
+        "transaction_id": "SCN_005",
+        "fraud_probability": 2.2e-05,
+        "decision": "ALLOW",
+        "confidence": 1.0,
+        "reason_codes": [
+          "R04_FAILED_ATTEMPTS",
+          "R03_ODD_HOUR"
+        ],
+        "explanation": "Allowed despite recent failed attempts, unusual hour.",
+        "server_ms": 13.17,
+        "rtt_ms": 361.07
+      },
+      "qlora": {
+        "transaction_id": "SCN_005",
+        "fraud_probability": 0.002023,
+        "decision": "ALLOW",
+        "confidence": 0.998,
+        "reason_codes": [
+          "R01_NEW_DEVICE",
+          "R02_GEO_MISMATCH",
+          "R03_ODD_HOUR"
+        ],
+        "explanation": "Allowed despite new device, location differs from merchant/home city, unusual hour.",
+        "server_ms": 76.4,
+        "rtt_ms": 437.18
+      }
+    },
+    {
+      "name": "High-value but familiar (travel, known device)",
+      "expect": "ALLOW",
+      "transaction_id": "SCN_006",
+      "lora": {
+        "transaction_id": "SCN_006",
+        "fraud_probability": 0.000128,
+        "decision": "ALLOW",
+        "confidence": 0.9999,
+        "reason_codes": [],
+        "explanation": "No strong risk signals observed.",
+        "server_ms": 23.91,
+        "rtt_ms": 375.04
+      },
+      "xgb": {
+        "transaction_id": "SCN_006",
+        "fraud_probability": 7.9e-05,
+        "decision": "ALLOW",
+        "confidence": 0.9999,
+        "reason_codes": [],
+        "explanation": "No strong risk signals observed.",
+        "server_ms": 13.93,
+        "rtt_ms": 350.59
+      },
+      "qlora": {
+        "transaction_id": "SCN_006",
+        "fraud_probability": 0.000253,
+        "decision": "ALLOW",
+        "confidence": 0.9997,
+        "reason_codes": [],
+        "explanation": "No strong risk signals observed.",
+        "server_ms": 78.09,
+        "rtt_ms": 427.08
+      }
+    },
+    {
+      "name": "Shared device ring, gaming top-up",
+      "expect": "REVIEW",
+      "transaction_id": "SCN_007",
+      "lora": {
+        "transaction_id": "SCN_007",
+        "fraud_probability": 0.041228,
+        "decision": "ALLOW",
+        "confidence": 0.9588,
+        "reason_codes": [
+          "R02_GEO_MISMATCH",
+          "R03_ODD_HOUR",
+          "R04_FAILED_ATTEMPTS",
+          "R05_AMOUNT_SPIKE",
+          "R08_HIGH_RISK_MCC"
+        ],
+        "explanation": "Allowed despite location differs from merchant/home city, unusual hour, recent failed attempts, amount far above the customer's average, high-risk merchant category.",
+        "server_ms": 24.3,
+        "rtt_ms": 1463.19
+      },
+      "xgb": {
+        "transaction_id": "SCN_007",
+        "fraud_probability": 0.05581,
+        "decision": "ALLOW",
+        "confidence": 0.9442,
+        "reason_codes": [
+          "R04_FAILED_ATTEMPTS",
+          "R01_NEW_DEVICE",
+          "R03_ODD_HOUR"
+        ],
+        "explanation": "Allowed despite recent failed attempts, new device, unusual hour.",
+        "server_ms": 13.51,
+        "rtt_ms": 402.23
+      },
+      "qlora": {
+        "transaction_id": "SCN_007",
+        "fraud_probability": 0.10604,
+        "decision": "REVIEW",
+        "confidence": 0.894,
+        "reason_codes": [
+          "R02_GEO_MISMATCH",
+          "R03_ODD_HOUR",
+          "R04_FAILED_ATTEMPTS",
+          "R05_AMOUNT_SPIKE",
+          "R08_HIGH_RISK_MCC"
+        ],
+        "explanation": "Sent to review: location differs from merchant/home city, unusual hour, recent failed attempts, amount far above the customer's average, high-risk merchant category.",
+        "server_ms": 81.18,
+        "rtt_ms": 440.92
+      }
+    }
+  ],
+  "batch_200_holdout_sample": {
+    "lora": {
+      "n": 200,
+      "fraud": 60,
+      "total_ms": 5172.2,
+      "ms_per_txn": 25.86,
+      "flagged": 52,
+      "blocked": 3,
+      "recall_review_plus_block": 0.8333,
+      "precision_review_plus_block": 0.9615,
+      "precision_block": 1.0
+    },
+    "xgb": {
+      "n": 200,
+      "fraud": 60,
+      "total_ms": 2753.0,
+      "ms_per_txn": 13.77,
+      "flagged": 51,
+      "blocked": 0,
+      "recall_review_plus_block": 0.8167,
+      "precision_review_plus_block": 0.9608,
+      "precision_block": null
+    },
+    "qlora": {
+      "n": 200,
+      "fraud": 60,
+      "total_ms": 6613.2,
+      "ms_per_txn": 33.07,
+      "flagged": 53,
+      "blocked": 4,
+      "recall_review_plus_block": 0.85,
+      "precision_review_plus_block": 0.9623,
+      "precision_block": 1.0
+    }
+  },
+  "batch_200_model_agreement": {
+    "lora_vs_xgb": 0.93,
+    "qlora_vs_xgb": 0.925,
+    "lora_vs_qlora": 0.96
+  }
+}

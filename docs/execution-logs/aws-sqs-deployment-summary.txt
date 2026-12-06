@@ -1,0 +1,2199 @@
+=== PART 1: scripts/ops.py up (Bootstrap + ECR + S3 Dataset Seed + Terraform SQS Stack + Fargate Rollout) ===
+Duration: 13m43s
+Command exited with code 0.
+
+Command output:
+
+==> Checking configuration for sentinel-prod in ap-southeast-2
+  OK   aws found
+  OK   terraform found
+  OK   docker found
+  OK   GitHub CLI logged in (CI/CD variables + secrets will be set)
+  OK   AWS identity arn:aws:iam::271357389569:user/pavan-dev  region ap-southeast-2
+  OK   Hyperstack LoRA reachable on :8000
+  OK   Hyperstack XGBoost reachable on :8001
+  OK   Hyperstack QLoRA reachable on :8002
+  OK   existing sentinel-prod state found: this is an update of the same stack
+
+  ready to deploy
+
+==> Bootstrap: Terraform state bucket + GitHub Actions OIDC role
+$ terraform -chdir=D:\Euron\Work and Learn Super 30\Fast-Track\3. Project Work\Sentinel Project\Resource Files Sentinel Project\RF11. Project-sentinal-gpu-training-of-model-main\Project-sentinal-gpu-training-of-model-main\infra\bootstrap init -input=false
+Initializing the backend...
+Initializing provider plugins...
+- Reusing previous version of hashicorp/aws from the dependency lock file
+- Using previously-installed hashicorp/aws v5.100.0
+
+Terraform has been successfully initialized!
+$ terraform -chdir=D:\Euron\Work and Learn Super 30\Fast-Track\3. Project Work\Sentinel Project\Resource Files Sentinel Project\RF11. Project-sentinal-gpu-training-of-model-main\Project-sentinal-gpu-training-of-model-main\infra\bootstrap apply -auto-approve -input=false -var=region=ap-southeast-2 -var=project=sentinel -var=github_repo=pavanmajji18/Sentinel-GPU-Training-and-Deployment -var=create_oidc_provider=true
+data.aws_caller_identity.me: Reading...
+aws_iam_openid_connect_provider.github[0]: Refreshing state... [id=arn:aws:iam::271357389569:oidc-provider/token.actions.githubusercontent.com]
+data.aws_caller_identity.me: Read complete after 1s [id=271357389569]
+aws_s3_bucket.state: Refreshing state... [id=sentinel-tfstate-271357389569-ap-southeast-2]
+aws_s3_bucket_public_access_block.state: Refreshing state... [id=sentinel-tfstate-271357389569-ap-southeast-2]
+aws_s3_bucket_versioning.state: Refreshing state... [id=sentinel-tfstate-271357389569-ap-southeast-2]
+aws_s3_bucket_server_side_encryption_configuration.state: Refreshing state... [id=sentinel-tfstate-271357389569-ap-southeast-2]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # aws_iam_role.github[0] will be created
+  + resource "aws_iam_role" "github" {
+      + arn                   = (known after apply)
+      + assume_role_policy    = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action    = "sts:AssumeRoleWithWebIdentity"
+                      + Condition = {
+                          + StringEquals = {
+                              + "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
+                            }
+                          + StringLike   = {
+                              + "token.actions.githubusercontent.com:sub" = [
+                                  + "repo:pavanmajji18/Sentinel-GPU-Training-and-Deployment:ref:refs/heads/main",
+                                  + "repo:pavanmajji18/Sentinel-GPU-Training-and-Deployment:environment:production",
+                                ]
+                            }
+                        }
+                      + Effect    = "Allow"
+                      + Principal = {
+                          + Federated = "arn:aws:iam::271357389569:oidc-provider/token.actions.githubusercontent.com"
+                        }
+                    },
+                ]
+              + Version   = "2012-10-17"
+            }
+        )
+      + create_date           = (known after apply)
+      + force_detach_policies = false
+      + id                    = (known after apply)
+      + managed_policy_arns   = (known after apply)
+      + max_session_duration  = 3600
+      + name                  = "sentinel-github-deploy"
+      + name_prefix           = (known after apply)
+      + path                  = "/"
+      + tags_all              = {
+          + "ManagedBy" = "terraform"
+          + "Project"   = "sentinel"
+          + "Stack"     = "bootstrap"
+        }
+      + unique_id             = (known after apply)
+
+      + inline_policy (known after apply)
+    }
+
+  # aws_iam_role_policy.iam_scoped[0] will be created
+  + resource "aws_iam_role_policy" "iam_scoped" {
+      + id          = (known after apply)
+      + name        = "sentinel-iam-scoped"
+      + name_prefix = (known after apply)
+      + policy      = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action   = "iam:*"
+                      + Effect   = "Allow"
+                      + Resource = [
+                          + "arn:aws:iam::271357389569:role/sentinel-*",
+                          + "arn:aws:iam::271357389569:policy/sentinel-*",
+                          + "arn:aws:iam::271357389569:instance-profile/sentinel-*",
+                        ]
+                      + Sid      = "ManageOnlyProjectIam"
+                    },
+                  + {
+                      + Action   = [
+                          + "iam:Get*",
+                          + "iam:List*",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = "*"
+                      + Sid      = "ReadIam"
+                    },
+                  + {
+                      + Action   = "iam:CreateServiceLinkedRole"
+                      + Effect   = "Allow"
+                      + Resource = "*"
+                      + Sid      = "ServiceLinkedRoles"
+                    },
+                ]
+              + Version   = "2012-10-17"
+            }
+        )
+      + role        = (known after apply)
+    }
+
+  # aws_iam_role_policy_attachment.power[0] will be created
+  + resource "aws_iam_role_policy_attachment" "power" {
+      + id         = (known after apply)
+      + policy_arn = "arn:aws:iam::aws:policy/PowerUserAccess"
+      + role       = "sentinel-github-deploy"
+    }
+
+Plan: 3 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  ~ github_role_arn = null -> (known after apply)
+aws_iam_role.github[0]: Creating...
+aws_iam_role.github[0]: Creation complete after 2s [id=sentinel-github-deploy]
+aws_iam_role_policy_attachment.power[0]: Creating...
+aws_iam_role_policy.iam_scoped[0]: Creating...
+aws_iam_role_policy_attachment.power[0]: Creation complete after 1s [id=sentinel-github-deploy-20261206050111754200000001]
+aws_iam_role_policy.iam_scoped[0]: Creation complete after 2s [id=sentinel-github-deploy:sentinel-iam-scoped]
+
+Apply complete! Resources: 3 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+github_role_arn = "arn:aws:iam::271357389569:role/sentinel-github-deploy"
+region = "ap-southeast-2"
+state_bucket = "sentinel-tfstate-271357389569-ap-southeast-2"
+
+==> Configuring GitHub repo pavanmajji18/Sentinel-GPU-Training-and-Deployment (Actions variables)
+$ gh variable set AWS_ROLE_ARN --body arn:aws:iam::271357389569:role/sentinel-github-deploy -R pavanmajji18/Sentinel-GPU-Training-and-Deployment
+$ gh variable set AWS_REGION --body ap-southeast-2 -R pavanmajji18/Sentinel-GPU-Training-and-Deployment
+$ gh variable set PROJECT --body sentinel -R pavanmajji18/Sentinel-GPU-Training-and-Deployment
+$ gh variable set ENVIRONMENT --body prod -R pavanmajji18/Sentinel-GPU-Training-and-Deployment
+$ gh variable set STREAM_BACKEND --body sqs -R pavanmajji18/Sentinel-GPU-Training-and-Deployment
+$ gh variable set HYPERSTACK_HOST --body 149.36.0.206 -R pavanmajji18/Sentinel-GPU-Training-and-Deployment
+$ gh secret set MODEL_API_KEY -R pavanmajji18/Sentinel-GPU-Training-and-Deployment
+$ terraform -chdir=D:\Euron\Work and Learn Super 30\Fast-Track\3. Project Work\Sentinel Project\Resource Files Sentinel Project\RF11. Project-sentinal-gpu-training-of-model-main\Project-sentinal-gpu-training-of-model-main\infra init -input=false -reconfigure -backend-config=bucket=sentinel-tfstate-271357389569-ap-southeast-2 -backend-config=key=sentinel/prod/terraform.tfstate -backend-config=region=ap-southeast-2 -backend-config=encrypt=true -backend-config=use_lockfile=true
+Initializing the backend...
+
+Successfully configured the backend "s3"! Terraform will automatically
+use this backend unless the backend configuration changes.
+Initializing provider plugins...
+- Reusing previous version of hashicorp/aws from the dependency lock file
+- Reusing previous version of hashicorp/random from the dependency lock file
+- Using previously-installed hashicorp/aws v5.100.0
+- Using previously-installed hashicorp/random v3.9.1
+
+Terraform has been successfully initialized!
+
+==> Create registries + dataset bucket first (images must exist before the service)
+$ terraform -chdir=D:\Euron\Work and Learn Super 30\Fast-Track\3. Project Work\Sentinel Project\Resource Files Sentinel Project\RF11. Project-sentinal-gpu-training-of-model-main\Project-sentinal-gpu-training-of-model-main\infra apply -auto-approve -input=false -var=region=ap-southeast-2 -var=project=sentinel -var=environment=prod -var=stream_backend=sqs -target=aws_ecr_repository.this -target=aws_s3_bucket.data
+data.aws_caller_identity.me: Reading...
+data.aws_caller_identity.me: Read complete after 0s [id=271357389569]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # aws_ecr_repository.this["stream"] will be created
+  + resource "aws_ecr_repository" "this" {
+      + arn                  = (known after apply)
+      + force_delete         = true
+      + id                   = (known after apply)
+      + image_tag_mutability = "MUTABLE"
+      + name                 = "sentinel-prod/stream"
+      + registry_id          = (known after apply)
+      + repository_url       = (known after apply)
+      + tags_all             = {
+          + "Environment" = "prod"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "sentinel"
+        }
+
+      + image_scanning_configuration {
+          + scan_on_push = true
+        }
+    }
+
+  # aws_ecr_repository.this["ui"] will be created
+  + resource "aws_ecr_repository" "this" {
+      + arn                  = (known after apply)
+      + force_delete         = true
+      + id                   = (known after apply)
+      + image_tag_mutability = "MUTABLE"
+      + name                 = "sentinel-prod/ui"
+      + registry_id          = (known after apply)
+      + repository_url       = (known after apply)
+      + tags_all             = {
+          + "Environment" = "prod"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "sentinel"
+        }
+
+      + image_scanning_configuration {
+          + scan_on_push = true
+        }
+    }
+
+  # aws_ecr_repository.this["xgboost"] will be created
+  + resource "aws_ecr_repository" "this" {
+      + arn                  = (known after apply)
+      + force_delete         = true
+      + id                   = (known after apply)
+      + image_tag_mutability = "MUTABLE"
+      + name                 = "sentinel-prod/xgboost"
+      + registry_id          = (known after apply)
+      + repository_url       = (known after apply)
+      + tags_all             = {
+          + "Environment" = "prod"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "sentinel"
+        }
+
+      + image_scanning_configuration {
+          + scan_on_push = true
+        }
+    }
+
+  # aws_s3_bucket.data will be created
+  + resource "aws_s3_bucket" "data" {
+      + acceleration_status         = (known after apply)
+      + acl                         = (known after apply)
+      + arn                         = (known after apply)
+      + bucket                      = "sentinel-prod-data-271357389569"
+      + bucket_domain_name          = (known after apply)
+      + bucket_prefix               = (known after apply)
+      + bucket_regional_domain_name = (known after apply)
+      + force_destroy               = true
+      + hosted_zone_id              = (known after apply)
+      + id                          = (known after apply)
+      + object_lock_enabled         = (known after apply)
+      + policy                      = (known after apply)
+      + region                      = (known after apply)
+      + request_payer               = (known after apply)
+      + tags_all                    = {
+          + "Environment" = "prod"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "sentinel"
+        }
+      + website_domain              = (known after apply)
+      + website_endpoint            = (known after apply)
+
+      + cors_rule (known after apply)
+
+      + grant (known after apply)
+
+      + lifecycle_rule (known after apply)
+
+      + logging (known after apply)
+
+      + object_lock_configuration (known after apply)
+
+      + replication_configuration (known after apply)
+
+      + server_side_encryption_configuration (known after apply)
+
+      + versioning (known after apply)
+
+      + website (known after apply)
+    }
+
+Plan: 4 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + data_bucket = "sentinel-prod-data-271357389569"
+  + ecr         = {
+      + stream  = (known after apply)
+      + ui      = (known after apply)
+      + xgboost = (known after apply)
+    }
+aws_ecr_repository.this["stream"]: Creating...
+aws_ecr_repository.this["xgboost"]: Creating...
+aws_ecr_repository.this["ui"]: Creating...
+aws_s3_bucket.data: Creating...
+aws_ecr_repository.this["stream"]: Creation complete after 2s [id=sentinel-prod/stream]
+aws_ecr_repository.this["ui"]: Creation complete after 2s [id=sentinel-prod/ui]
+aws_ecr_repository.this["xgboost"]: Creation complete after 2s [id=sentinel-prod/xgboost]
+aws_s3_bucket.data: Creation complete after 8s [id=sentinel-prod-data-271357389569]
+╷
+│ Warning: Resource targeting is in effect
+│ 
+│ You are creating a plan with the -target option, which means that the
+│ result of this plan may not represent all of the changes requested by the
+│ current configuration.
+│ 
+│ The -target option is not for routine use, and is provided only for
+│ exceptional situations such as recovering from errors or mistakes, or when
+│ Terraform specifically suggests to use it as part of an error message.
+╵
+╷
+│ Warning: Applied changes may be incomplete
+│ 
+│ The plan was created with the -target option in effect, so some changes
+│ requested in the configuration may have been ignored and the output values
+│ may not be fully updated. Run the following command to verify that no other
+│ changes are pending:
+│     terraform plan
+│ 
+│ Note that the -target option is not suitable for routine use, and is
+│ provided only for exceptional situations such as recovering from errors or
+│ mistakes, or when Terraform specifically suggests to use it as part of an
+│ error message.
+╵
+Releasing state lock. This may take a few moments...
+
+Apply complete! Resources: 4 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+data_bucket = "sentinel-prod-data-271357389569"
+ecr = {
+  "stream" = "271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/stream"
+  "ui" = "271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/ui"
+  "xgboost" = "271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/xgboost"
+}
+
+==> Build + push images to ECR (271357389569.dkr.ecr.ap-southeast-2.amazonaws.com) tag d90887d640
+$ docker login --username AWS --password-stdin 271357389569.dkr.ecr.ap-southeast-2.amazonaws.com
+Login Succeeded
+$ docker build --platform linux/amd64 -f ui/Dockerfile -t 271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/ui:d90887d640 -t 271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/ui:latest ui
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 789B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.12-slim
+#2 ...
+
+#3 [auth] library/python:pull token for registry-1.docker.io
+#3 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.12-slim
+#2 DONE 1.7s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 86B done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 386B done
+#5 DONE 0.0s
+
+#6 [stage-0 1/6] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#6 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.0s done
+#6 DONE 0.0s
+
+#7 [stage-0 4/6] COPY requirements.txt .
+#7 CACHED
+
+#8 [stage-0 5/6] RUN --mount=type=cache,target=/root/.cache/pip pip install --retries 10 --timeout 300 -r requirements.txt
+#8 CACHED
+
+#9 [stage-0 3/6] WORKDIR /app
+#9 CACHED
+
+#10 [stage-0 2/6] RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
+#10 CACHED
+
+#11 [stage-0 6/6] COPY . .
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 exporting manifest sha256:cfddd1e312c741dbaa4872ea29949069f1ad6614fde2afd7569f94a5600bb680 done
+#12 exporting config sha256:227f79b32105f9556c3025ad811f2e73264810ea69b94844fec32f841fdffe32 done
+#12 exporting attestation manifest sha256:1b70c2d23472b8d44cfbe9b713c107b7c36863cb1d7bbb872df46c445798b508 0.0s done
+#12 exporting manifest list sha256:2f5fb2c2552552cbf9062d55053ed0cefd00aa0b9ca24d760f8facb90aee59b7
+#12 exporting manifest list sha256:2f5fb2c2552552cbf9062d55053ed0cefd00aa0b9ca24d760f8facb90aee59b7 0.0s done
+#12 naming to 271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/ui:d90887d640 done
+#12 unpacking to 271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/ui:d90887d640 done
+#12 naming to 271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/ui:latest done
+#12 unpacking to 271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/ui:latest done
+#12 DONE 0.1s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/4jhia3debsv9rou0c4fk52psl
+$ docker push 271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/ui:d90887d640
+The push refers to repository [271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/ui]
+44136fa355b3: Pushed
+dab56882e363: Pushed
+286d8c291daa: Pushed
+30cf67d7101c: Pushed
+463f017ab8ee: Pushed
+c64d5b14607f: Pushed
+c43ddadf6cea: Pushed
+66b028a01cfa: Pushed
+40748add9f4f: Pushed
+e3e428093f5e: Pushed
+2094129be53c: Pushed
+d90887d640: digest: sha256:2f5fb2c2552552cbf9062d55053ed0cefd00aa0b9ca24d760f8facb90aee59b7 size: 856
+$ docker push 271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/ui:latest
+The push refers to repository [271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/ui]
+30cf67d7101c: Layer already exists
+40748add9f4f: Layer already exists
+dab56882e363: Already exists
+44136fa355b3: Already exists
+286d8c291daa: Layer already exists
+66b028a01cfa: Layer already exists
+463f017ab8ee: Layer already exists
+e3e428093f5e: Layer already exists
+c64d5b14607f: Layer already exists
+c43ddadf6cea: Layer already exists
+2094129be53c: Layer already exists
+latest: digest: sha256:2f5fb2c2552552cbf9062d55053ed0cefd00aa0b9ca24d760f8facb90aee59b7 size: 856
+$ docker build --platform linux/amd64 -f stream/Dockerfile -t 271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/stream:d90887d640 -t 271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/stream:latest stream
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 DONE 0.0s
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 940B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.12-slim
+#2 DONE 2.5s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 81B done
+#3 DONE 0.0s
+
+#4 [stage-0 1/7] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#4 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 437B done
+#5 DONE 0.0s
+
+#6 [stage-0 5/7] RUN --mount=type=cache,target=/root/.cache/pip pip install --retries 10 --timeout 300 -r requirements.txt
+#6 CACHED
+
+#7 [stage-0 2/7] RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
+#7 CACHED
+
+#8 [stage-0 3/7] WORKDIR /app
+#8 CACHED
+
+#9 [stage-0 6/7] COPY sentinel_stream ./sentinel_stream
+#9 CACHED
+
+#10 [stage-0 4/7] COPY requirements.txt .
+#10 CACHED
+
+#11 [stage-0 7/7] RUN mkdir -p /data
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 exporting manifest sha256:b9ba25c140c61ff7ea1ce6341957c8714b4f7db77f7467fa1d17febbc8ea8d7c done
+#12 exporting config sha256:ec6542df653cdf3383793269906b2d39d76f16740f6fe37548f85d52e5d3b03a done
+#12 exporting attestation manifest sha256:0727c2588a509e441a108949a3450d39f663532e29fdd0f332b59c20aa6dc1e3 0.0s done
+#12 exporting manifest list sha256:5ea3fd688971c7efaf0a07fa1e50a865cca9fc248a159ee421d9b10c4fa78693 0.0s done
+#12 naming to 271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/stream:d90887d640
+#12 naming to 271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/stream:d90887d640 done
+#12 unpacking to 271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/stream:d90887d640 done
+#12 naming to 271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/stream:latest done
+#12 unpacking to 271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/stream:latest done
+#12 DONE 0.1s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/l3ns2k4kd3cti6ax93ise8cok
+$ docker push 271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/stream:d90887d640
+The push refers to repository [271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/stream]
+ca2edd857953: Pushed
+44136fa355b3: Pushed
+286d8c291daa: Pushed
+30cf67d7101c: Pushed
+0a45fe562655: Pushed
+2464d42ea2ce: Pushed
+2a9e72b8696a: Pushed
+d020cb873757: Pushed
+1c5324ad1cef: Pushed
+e3e428093f5e: Pushed
+40748add9f4f: Pushed
+9992c971e993: Pushed
+d90887d640: digest: sha256:5ea3fd688971c7efaf0a07fa1e50a865cca9fc248a159ee421d9b10c4fa78693 size: 856
+$ docker push 271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/stream:latest
+The push refers to repository [271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/stream]
+40748add9f4f: Layer already exists
+30cf67d7101c: Layer already exists
+ca2edd857953: Already exists
+44136fa355b3: Already exists
+e3e428093f5e: Layer already exists
+286d8c291daa: Layer already exists
+1c5324ad1cef: Layer already exists
+0a45fe562655: Layer already exists
+2464d42ea2ce: Layer already exists
+2a9e72b8696a: Layer already exists
+d020cb873757: Layer already exists
+9992c971e993: Layer already exists
+latest: digest: sha256:5ea3fd688971c7efaf0a07fa1e50a865cca9fc248a159ee421d9b10c4fa78693 size: 856
+$ docker build --platform linux/amd64 -f xgboost_benchmark/Dockerfile -t 271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/xgboost:d90887d640 -t 271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/xgboost:latest xgboost_benchmark
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 925B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.12-slim
+#2 DONE 0.8s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 92B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 590B done
+#4 DONE 0.0s
+
+#5 [stage-0 1/6] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#5 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.0s done
+#5 DONE 0.0s
+
+#6 [stage-0 2/6] RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 curl && rm -rf /var/lib/apt/lists/*
+#6 CACHED
+
+#7 [stage-0 3/6] WORKDIR /app
+#7 CACHED
+
+#8 [stage-0 4/6] COPY requirements.txt .
+#8 CACHED
+
+#9 [stage-0 5/6] RUN --mount=type=cache,target=/root/.cache/pip pip install --retries 10 --timeout 300 -r requirements.txt
+#9 CACHED
+
+#10 [stage-0 6/6] COPY . .
+#10 CACHED
+
+#11 exporting to image
+#11 exporting layers done
+#11 exporting manifest sha256:2655b064c48f62c033d54d61be5ab934979968ea05a91ba90bd8eeddef30585a done
+#11 exporting config sha256:356fa3f0def662613e5e79658ca7932bfff28ac9e4b4568064d850f58fb12afd done
+#11 exporting attestation manifest sha256:fec83952905d7ddc5f2bebdfb1856ec12650b0f1b0d9f40eaeead152d5228b89 0.0s done
+#11 exporting manifest list sha256:6300fdee481d72de5ee4ea5b3b6088e61d91c5d79e57810042cd3d6ad1b9d4e6 0.0s done
+#11 naming to 271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/xgboost:d90887d640 done
+#11 unpacking to 271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/xgboost:d90887d640 done
+#11 naming to 271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/xgboost:latest done
+#11 unpacking to 271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/xgboost:latest done
+#11 DONE 0.1s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/l6trigjxp5d15o7kxb2we8zk7
+$ docker push 271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/xgboost:d90887d640
+The push refers to repository [271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/xgboost]
+0169679d1484: Pushed
+44136fa355b3: Pushed
+286d8c291daa: Pushed
+30cf67d7101c: Pushed
+5ea28e1881a6: Pushed
+0c638a5f9cb3: Pushed
+4a004b603de5: Pushed
+8386a20caa7d: Pushed
+e3e428093f5e: Pushed
+40748add9f4f: Pushed
+51101e70ab52: Pushed
+d90887d640: digest: sha256:6300fdee481d72de5ee4ea5b3b6088e61d91c5d79e57810042cd3d6ad1b9d4e6 size: 856
+$ docker push 271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/xgboost:latest
+The push refers to repository [271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/xgboost]
+0169679d1484: Already exists
+40748add9f4f: Layer already exists
+30cf67d7101c: Layer already exists
+44136fa355b3: Already exists
+e3e428093f5e: Layer already exists
+286d8c291daa: Layer already exists
+8386a20caa7d: Layer already exists
+5ea28e1881a6: Layer already exists
+0c638a5f9cb3: Layer already exists
+51101e70ab52: Layer already exists
+4a004b603de5: Layer already exists
+latest: digest: sha256:6300fdee481d72de5ee4ea5b3b6088e61d91c5d79e57810042cd3d6ad1b9d4e6 size: 856
+
+==> Downloading the labelled holdout split from Supabase
+
+==> Uploading dataset to s3://sentinel-prod-data-271357389569/data/sft/holdout/
+$ aws s3 sync D:\Euron\Work and Learn Super 30\Fast-Track\3. Project Work\Sentinel Project\Resource Files Sentinel Project\RF11. Project-sentinal-gpu-training-of-model-main\Project-sentinal-gpu-training-of-model-main\data\sft\holdout s3://sentinel-prod-data-271357389569/data/sft/holdout/ --only-show-errors
+
+==> terraform apply (sqs, VPC, ALB, ECS Fargate, CloudWatch, SNS)
+$ terraform -chdir=D:\Euron\Work and Learn Super 30\Fast-Track\3. Project Work\Sentinel Project\Resource Files Sentinel Project\RF11. Project-sentinal-gpu-training-of-model-main\Project-sentinal-gpu-training-of-model-main\infra apply -auto-approve -input=false -var=region=ap-southeast-2 -var=project=sentinel -var=environment=prod -var=stream_backend=sqs -var=image_tag=d90887d640
+data.aws_availability_zones.available: Reading...
+data.aws_iam_policy_document.ecs_tasks_assume: Reading...
+data.aws_iam_policy_document.ecs_tasks_assume: Read complete after 0s [id=1077804475]
+aws_ecr_repository.this["xgboost"]: Refreshing state... [id=sentinel-prod/xgboost]
+aws_ecr_repository.this["ui"]: Refreshing state... [id=sentinel-prod/ui]
+data.aws_caller_identity.me: Reading...
+aws_ecr_repository.this["stream"]: Refreshing state... [id=sentinel-prod/stream]
+data.aws_caller_identity.me: Read complete after 0s [id=271357389569]
+aws_s3_bucket.data: Refreshing state... [id=sentinel-prod-data-271357389569]
+data.aws_availability_zones.available: Read complete after 1s [id=ap-southeast-2]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+ <= read (data resources)
+
+Terraform will perform the following actions:
+
+  # data.aws_iam_policy_document.task will be read during apply
+  # (config refers to values not yet known)
+ <= data "aws_iam_policy_document" "task" {
+      + id            = (known after apply)
+      + json          = (known after apply)
+      + minified_json = (known after apply)
+
+      + statement {
+          + actions   = [
+              + "s3:ListBucket",
+            ]
+          + resources = [
+              + "arn:aws:s3:::sentinel-prod-data-271357389569",
+            ]
+        }
+      + statement {
+          + actions   = [
+              + "s3:GetObject",
+            ]
+          + resources = [
+              + "arn:aws:s3:::sentinel-prod-data-271357389569/*",
+            ]
+        }
+      + statement {
+          + actions   = [
+              + "sns:Publish",
+            ]
+          + resources = [
+              + (known after apply),
+            ]
+        }
+      + statement {
+          + actions   = [
+              + "sqs:DeleteMessage",
+              + "sqs:GetQueueAttributes",
+              + "sqs:GetQueueUrl",
+              + "sqs:ReceiveMessage",
+              + "sqs:SendMessage",
+            ]
+          + resources = [
+              + (known after apply),
+              + (known after apply),
+            ]
+        }
+      + statement {
+          + actions   = [
+              + "cloudwatch:PutMetricData",
+            ]
+          + resources = [
+              + "*",
+            ]
+
+          + condition {
+              + test     = "StringEquals"
+              + values   = [
+                  + "Sentinel/prod",
+                ]
+              + variable = "cloudwatch:namespace"
+            }
+        }
+      + statement {
+          + actions   = [
+              + "cloudwatch:GetMetricData",
+              + "cloudwatch:ListMetrics",
+            ]
+          + resources = [
+              + "*",
+            ]
+        }
+      + statement {
+          + actions   = [
+              + "ssmmessages:CreateControlChannel",
+              + "ssmmessages:CreateDataChannel",
+              + "ssmmessages:OpenControlChannel",
+              + "ssmmessages:OpenDataChannel",
+            ]
+          + resources = [
+              + "*",
+            ]
+        }
+    }
+
+  # aws_cloudwatch_dashboard.this will be created
+  + resource "aws_cloudwatch_dashboard" "this" {
+      + dashboard_arn  = (known after apply)
+      + dashboard_body = (known after apply)
+      + dashboard_name = "sentinel-prod"
+      + id             = (known after apply)
+    }
+
+  # aws_cloudwatch_log_group.app["stream"] will be created
+  + resource "aws_cloudwatch_log_group" "app" {
+      + arn               = (known after apply)
+      + id                = (known after apply)
+      + log_group_class   = (known after apply)
+      + name              = "/ecs/sentinel-prod/stream"
+      + name_prefix       = (known after apply)
+      + retention_in_days = 14
+      + skip_destroy      = false
+      + tags_all          = {
+          + "Environment" = "prod"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "sentinel"
+        }
+    }
+
+  # aws_cloudwatch_log_group.app["ui"] will be created
+  + resource "aws_cloudwatch_log_group" "app" {
+      + arn               = (known after apply)
+      + id                = (known after apply)
+      + log_group_class   = (known after apply)
+      + name              = "/ecs/sentinel-prod/ui"
+      + name_prefix       = (known after apply)
+      + retention_in_days = 14
+      + skip_destroy      = false
+      + tags_all          = {
+          + "Environment" = "prod"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "sentinel"
+        }
+    }
+
+  # aws_cloudwatch_log_group.app["xgboost"] will be created
+  + resource "aws_cloudwatch_log_group" "app" {
+      + arn               = (known after apply)
+      + id                = (known after apply)
+      + log_group_class   = (known after apply)
+      + name              = "/ecs/sentinel-prod/xgboost"
+      + name_prefix       = (known after apply)
+      + retention_in_days = 14
+      + skip_destroy      = false
+      + tags_all          = {
+          + "Environment" = "prod"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "sentinel"
+        }
+    }
+
+  # aws_cloudwatch_log_group.container_insights will be created
+  + resource "aws_cloudwatch_log_group" "container_insights" {
+      + arn               = (known after apply)
+      + id                = (known after apply)
+      + log_group_class   = (known after apply)
+      + name              = "/aws/ecs/containerinsights/sentinel-prod/performance"
+      + name_prefix       = (known after apply)
+      + retention_in_days = 1
+      + skip_destroy      = false
+      + tags_all          = {
+          + "Environment" = "prod"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "sentinel"
+        }
+    }
+
+  # aws_cloudwatch_metric_alarm.alb_5xx will be created
+  + resource "aws_cloudwatch_metric_alarm" "alb_5xx" {
+      + actions_enabled                       = true
+      + alarm_actions                         = (known after apply)
+      + alarm_name                            = "sentinel-prod-alb-5xx"
+      + arn                                   = (known after apply)
+      + comparison_operator                   = "GreaterThanThreshold"
+      + dimensions                            = (known after apply)
+      + evaluate_low_sample_count_percentiles = (known after apply)
+      + evaluation_periods                    = 1
+      + id                                    = (known after apply)
+      + metric_name                           = "HTTPCode_Target_5XX_Count"
+      + namespace                             = "AWS/ApplicationELB"
+      + period                                = 300
+      + statistic                             = "Sum"
+      + tags_all                              = {
+          + "Environment" = "prod"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "sentinel"
+        }
+      + threshold                             = 20
+      + treat_missing_data                    = "notBreaching"
+    }
+
+  # aws_cloudwatch_metric_alarm.dashboard_unhealthy will be created
+  + resource "aws_cloudwatch_metric_alarm" "dashboard_unhealthy" {
+      + actions_enabled                       = true
+      + alarm_actions                         = (known after apply)
+      + alarm_name                            = "sentinel-prod-dashboard-unhealthy"
+      + arn                                   = (known after apply)
+      + comparison_operator                   = "GreaterThanThreshold"
+      + dimensions                            = (known after apply)
+      + evaluate_low_sample_count_percentiles = (known after apply)
+      + evaluation_periods                    = 5
+      + id                                    = (known after apply)
+      + metric_name                           = "UnHealthyHostCount"
+      + namespace                             = "AWS/ApplicationELB"
+      + ok_actions                            = (known after apply)
+      + period                                = 60
+      + statistic                             = "Maximum"
+      + tags_all                              = {
+          + "Environment" = "prod"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "sentinel"
+        }
+      + threshold                             = 0
+      + treat_missing_data                    = "missing"
+    }
+
+  # aws_cloudwatch_metric_alarm.fraud_spike will be created
+  + resource "aws_cloudwatch_metric_alarm" "fraud_spike" {
+      + actions_enabled                       = true
+      + alarm_actions                         = (known after apply)
+      + alarm_description                     = "Unusually many blocked transactions (attack wave)"
+      + alarm_name                            = "sentinel-prod-fraud-spike"
+      + arn                                   = (known after apply)
+      + comparison_operator                   = "GreaterThanThreshold"
+      + dimensions                            = {
+          + "Service" = "stream"
+        }
+      + evaluate_low_sample_count_percentiles = (known after apply)
+      + evaluation_periods                    = 1
+      + id                                    = (known after apply)
+      + metric_name                           = "Blocked"
+      + namespace                             = "Sentinel/prod"
+      + period                                = 300
+      + statistic                             = "Sum"
+      + tags_all                              = {
+          + "Environment" = "prod"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "sentinel"
+        }
+      + threshold                             = 60
+      + treat_missing_data                    = "notBreaching"
+    }
+
+  # aws_cloudwatch_metric_alarm.models_unreachable will be created
+  + resource "aws_cloudwatch_metric_alarm" "models_unreachable" {
+      + actions_enabled                       = true
+      + alarm_actions                         = (known after apply)
+      + alarm_description                     = "Transactions are being held for REVIEW because no Hyperstack model answered (fail closed)"
+      + alarm_name                            = "sentinel-prod-models-unreachable"
+      + arn                                   = (known after apply)
+      + comparison_operator                   = "GreaterThanThreshold"
+      + dimensions                            = {
+          + "Service" = "stream"
+        }
+      + evaluate_low_sample_count_percentiles = (known after apply)
+      + evaluation_periods                    = 1
+      + id                                    = (known after apply)
+      + metric_name                           = "NoModel"
+      + namespace                             = "Sentinel/prod"
+      + ok_actions                            = (known after apply)
+      + period                                = 300
+      + statistic                             = "Sum"
+      + tags_all                              = {
+          + "Environment" = "prod"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "sentinel"
+        }
+      + threshold                             = 0
+      + treat_missing_data                    = "notBreaching"
+    }
+
+  # aws_cloudwatch_metric_alarm.stream_lag will be created
+  + resource "aws_cloudwatch_metric_alarm" "stream_lag" {
+      + actions_enabled                       = true
+      + alarm_actions                         = (known after apply)
+      + alarm_description                     = "The scorer is more than 60 s behind the transactions stream"
+      + alarm_name                            = "sentinel-prod-sqs-oldest-message-age"
+      + arn                                   = (known after apply)
+      + comparison_operator                   = "GreaterThanThreshold"
+      + dimensions                            = {
+          + "QueueName" = "sentinel-prod-transactions"
+        }
+      + evaluate_low_sample_count_percentiles = (known after apply)
+      + evaluation_periods                    = 2
+      + id                                    = (known after apply)
+      + metric_name                           = "ApproximateAgeOfOldestMessage"
+      + namespace                             = "AWS/SQS"
+      + period                                = 300
+      + statistic                             = "Maximum"
+      + tags_all                              = {
+          + "Environment" = "prod"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "sentinel"
+        }
+      + threshold                             = 60
+      + treat_missing_data                    = "notBreaching"
+    }
+
+  # aws_cloudwatch_metric_alarm.task_cpu will be created
+  + resource "aws_cloudwatch_metric_alarm" "task_cpu" {
+      + actions_enabled                       = true
+      + alarm_actions                         = (known after apply)
+      + alarm_name                            = "sentinel-prod-task-cpu-high"
+      + arn                                   = (known after apply)
+      + comparison_operator                   = "GreaterThanThreshold"
+      + dimensions                            = {
+          + "ClusterName" = "sentinel-prod"
+          + "ServiceName" = "sentinel-prod-app"
+        }
+      + evaluate_low_sample_count_percentiles = (known after apply)
+      + evaluation_periods                    = 3
+      + id                                    = (known after apply)
+      + metric_name                           = "CPUUtilization"
+      + namespace                             = "AWS/ECS"
+      + ok_actions                            = (known after apply)
+      + period                                = 300
+      + statistic                             = "Average"
+      + tags_all                              = {
+          + "Environment" = "prod"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "sentinel"
+        }
+      + threshold                             = 85
+      + treat_missing_data                    = "missing"
+    }
+
+  # aws_cloudwatch_metric_alarm.task_memory will be created
+  + resource "aws_cloudwatch_metric_alarm" "task_memory" {
+      + actions_enabled                       = true
+      + alarm_actions                         = (known after apply)
+      + alarm_name                            = "sentinel-prod-task-memory-high"
+      + arn                                   = (known after apply)
+      + comparison_operator                   = "GreaterThanThreshold"
+      + dimensions                            = {
+          + "ClusterName" = "sentinel-prod"
+          + "ServiceName" = "sentinel-prod-app"
+        }
+      + evaluate_low_sample_count_percentiles = (known after apply)
+      + evaluation_periods                    = 3
+      + id                                    = (known after apply)
+      + metric_name                           = "MemoryUtilization"
+      + namespace                             = "AWS/ECS"
+      + ok_actions                            = (known after apply)
+      + period                                = 300
+      + statistic                             = "Average"
+      + tags_all                              = {
+          + "Environment" = "prod"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "sentinel"
+        }
+      + threshold                             = 85
+      + treat_missing_data                    = "missing"
+    }
+
+  # aws_ecr_lifecycle_policy.this["stream"] will be created
+  + resource "aws_ecr_lifecycle_policy" "this" {
+      + id          = (known after apply)
+      + policy      = jsonencode(
+            {
+              + rules = [
+                  + {
+                      + action       = {
+                          + type = "expire"
+                        }
+                      + description  = "keep the last 10 images"
+                      + rulePriority = 1
+                      + selection    = {
+                          + countNumber = 10
+                          + countType   = "imageCountMoreThan"
+                          + tagStatus   = "any"
+                        }
+                    },
+                ]
+            }
+        )
+      + registry_id = (known after apply)
+      + repository  = "sentinel-prod/stream"
+    }
+
+  # aws_ecr_lifecycle_policy.this["ui"] will be created
+  + resource "aws_ecr_lifecycle_policy" "this" {
+      + id          = (known after apply)
+      + policy      = jsonencode(
+            {
+              + rules = [
+                  + {
+                      + action       = {
+                          + type = "expire"
+                        }
+                      + description  = "keep the last 10 images"
+                      + rulePriority = 1
+                      + selection    = {
+                          + countNumber = 10
+                          + countType   = "imageCountMoreThan"
+                          + tagStatus   = "any"
+                        }
+                    },
+                ]
+            }
+        )
+      + registry_id = (known after apply)
+      + repository  = "sentinel-prod/ui"
+    }
+
+  # aws_ecr_lifecycle_policy.this["xgboost"] will be created
+  + resource "aws_ecr_lifecycle_policy" "this" {
+      + id          = (known after apply)
+      + policy      = jsonencode(
+            {
+              + rules = [
+                  + {
+                      + action       = {
+                          + type = "expire"
+                        }
+                      + description  = "keep the last 10 images"
+                      + rulePriority = 1
+                      + selection    = {
+                          + countNumber = 10
+                          + countType   = "imageCountMoreThan"
+                          + tagStatus   = "any"
+                        }
+                    },
+                ]
+            }
+        )
+      + registry_id = (known after apply)
+      + repository  = "sentinel-prod/xgboost"
+    }
+
+  # aws_ecs_cluster.this will be created
+  + resource "aws_ecs_cluster" "this" {
+      + arn      = (known after apply)
+      + id       = (known after apply)
+      + name     = "sentinel-prod"
+      + tags_all = {
+          + "Environment" = "prod"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "sentinel"
+        }
+
+      + setting {
+          + name  = "containerInsights"
+          + value = "enabled"
+        }
+    }
+
+  # aws_ecs_service.app will be created
+  + resource "aws_ecs_service" "app" {
+      + availability_zone_rebalancing      = "DISABLED"
+      + cluster                            = (known after apply)
+      + deployment_maximum_percent         = 100
+      + deployment_minimum_healthy_percent = 0
+      + desired_count                      = 1
+      + enable_ecs_managed_tags            = false
+      + enable_execute_command             = true
+      + health_check_grace_period_seconds  = 120
+      + iam_role                           = (known after apply)
+      + id                                 = (known after apply)
+      + launch_type                        = "FARGATE"
+      + name                               = "sentinel-prod-app"
+      + platform_version                   = (known after apply)
+      + scheduling_strategy                = "REPLICA"
+      + tags_all                           = {
+          + "Environment" = "prod"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "sentinel"
+        }
+      + task_definition                    = (known after apply)
+      + triggers                           = (known after apply)
+      + wait_for_steady_state              = false
+
+      + deployment_circuit_breaker {
+          + enable   = true
+          + rollback = true
+        }
+
+      + load_balancer {
+          + container_name   = "stream"
+          + container_port   = 8003
+          + target_group_arn = (known after apply)
+            # (1 unchanged attribute hidden)
+        }
+      + load_balancer {
+          + container_name   = "ui"
+          + container_port   = 8501
+          + target_group_arn = (known after apply)
+            # (1 unchanged attribute hidden)
+        }
+
+      + network_configuration {
+          + assign_public_ip = true
+          + security_groups  = (known after apply)
+          + subnets          = (known after apply)
+        }
+    }
+
+  # aws_ecs_task_definition.app will be created
+  + resource "aws_ecs_task_definition" "app" {
+      + arn                      = (known after apply)
+      + arn_without_revision     = (known after apply)
+      + container_definitions    = (known after apply)
+      + cpu                      = "1024"
+      + enable_fault_injection   = (known after apply)
+      + execution_role_arn       = (known after apply)
+      + family                   = "sentinel-prod-app"
+      + id                       = (known after apply)
+      + memory                   = "2048"
+      + network_mode             = "awsvpc"
+      + requires_compatibilities = [
+          + "FARGATE",
+        ]
+      + revision                 = (known after apply)
+      + skip_destroy             = false
+      + tags_all                 = {
+          + "Environment" = "prod"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "sentinel"
+        }
+      + task_role_arn            = (known after apply)
+      + track_latest             = false
+
+      + runtime_platform {
+          + cpu_architecture        = "X86_64"
+          + operating_system_family = "LINUX"
+        }
+    }
+
+  # aws_iam_role.execution will be created
+  + resource "aws_iam_role" "execution" {
+      + arn                   = (known after apply)
+      + assume_role_policy    = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action    = "sts:AssumeRole"
+                      + Effect    = "Allow"
+                      + Principal = {
+                          + Service = "ecs-tasks.amazonaws.com"
+                        }
+                    },
+                ]
+              + Version   = "2012-10-17"
+            }
+        )
+      + create_date           = (known after apply)
+      + force_detach_policies = false
+      + id                    = (known after apply)
+      + managed_policy_arns   = (known after apply)
+      + max_session_duration  = 3600
+      + name                  = "sentinel-prod-task-execution"
+      + name_prefix           = (known after apply)
+      + path                  = "/"
+      + tags_all              = {
+          + "Environment" = "prod"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "sentinel"
+        }
+      + unique_id             = (known after apply)
+
+      + inline_policy (known after apply)
+    }
+
+  # aws_iam_role.task will be created
+  + resource "aws_iam_role" "task" {
+      + arn                   = (known after apply)
+      + assume_role_policy    = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action    = "sts:AssumeRole"
+                      + Effect    = "Allow"
+                      + Principal = {
+                          + Service = "ecs-tasks.amazonaws.com"
+                        }
+                    },
+                ]
+              + Version   = "2012-10-17"
+            }
+        )
+      + create_date           = (known after apply)
+      + force_detach_policies = false
+      + id                    = (known after apply)
+      + managed_policy_arns   = (known after apply)
+      + max_session_duration  = 3600
+      + name                  = "sentinel-prod-task"
+      + name_prefix           = (known after apply)
+      + path                  = "/"
+      + tags_all              = {
+          + "Environment" = "prod"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "sentinel"
+        }
+      + unique_id             = (known after apply)
+
+      + inline_policy (known after apply)
+    }
+
+  # aws_iam_role_policy.execution_secrets will be created
+  + resource "aws_iam_role_policy" "execution_secrets" {
+      + id          = (known after apply)
+      + name        = "sentinel-prod-secrets"
+      + name_prefix = (known after apply)
+      + policy      = (known after apply)
+      + role        = (known after apply)
+    }
+
+  # aws_iam_role_policy.task will be created
+  + resource "aws_iam_role_policy" "task" {
+      + id          = (known after apply)
+      + name        = "sentinel-prod-task"
+      + name_prefix = (known after apply)
+      + policy      = (known after apply)
+      + role        = (known after apply)
+    }
+
+  # aws_iam_role_policy_attachment.execution will be created
+  + resource "aws_iam_role_policy_attachment" "execution" {
+      + id         = (known after apply)
+      + policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
+      + role       = "sentinel-prod-task-execution"
+    }
+
+  # aws_internet_gateway.this will be created
+  + resource "aws_internet_gateway" "this" {
+      + arn      = (known after apply)
+      + id       = (known after apply)
+      + owner_id = (known after apply)
+      + tags     = {
+          + "Name" = "sentinel-prod"
+        }
+      + tags_all = {
+          + "Environment" = "prod"
+          + "ManagedBy"   = "terraform"
+          + "Name"        = "sentinel-prod"
+          + "Project"     = "sentinel"
+        }
+      + vpc_id   = (known after apply)
+    }
+
+  # aws_lb.this will be created
+  + resource "aws_lb" "this" {
+      + arn                                                          = (known after apply)
+      + arn_suffix                                                   = (known after apply)
+      + client_keep_alive                                            = 3600
+      + desync_mitigation_mode                                       = "defensive"
+      + dns_name                                                     = (known after apply)
+      + drop_invalid_header_fields                                   = false
+      + enable_deletion_protection                                   = false
+      + enable_http2                                                 = true
+      + enable_tls_version_and_cipher_suite_headers                  = false
+      + enable_waf_fail_open                                         = false
+      + enable_xff_client_port                                       = false
+      + enable_zonal_shift                                           = false
+      + enforce_security_group_inbound_rules_on_private_link_traffic = (known after apply)
+      + id                                                           = (known after apply)
+      + idle_timeout                                                 = 300
+      + internal                                                     = (known after apply)
+      + ip_address_type                                              = (known after apply)
+      + load_balancer_type                                           = "application"
+      + name                                                         = "sentinel-prod"
+      + name_prefix                                                  = (known after apply)
+      + preserve_host_header                                         = false
+      + security_groups                                              = (known after apply)
+      + subnets                                                      = (known after apply)
+      + tags_all                                                     = {
+          + "Environment" = "prod"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "sentinel"
+        }
+      + vpc_id                                                       = (known after apply)
+      + xff_header_processing_mode                                   = "append"
+      + zone_id                                                      = (known after apply)
+
+      + subnet_mapping (known after apply)
+    }
+
+  # aws_lb_listener.http will be created
+  + resource "aws_lb_listener" "http" {
+      + arn                                                                   = (known after apply)
+      + id                                                                    = (known after apply)
+      + load_balancer_arn                                                     = (known after apply)
+      + port                                                                  = 80
+      + protocol                                                              = "HTTP"
+      + routing_http_request_x_amzn_mtls_clientcert_header_name               = (known after apply)
+      + routing_http_request_x_amzn_mtls_clientcert_issuer_header_name        = (known after apply)
+      + routing_http_request_x_amzn_mtls_clientcert_leaf_header_name          = (known after apply)
+      + routing_http_request_x_amzn_mtls_clientcert_serial_number_header_name = (known after apply)
+      + routing_http_request_x_amzn_mtls_clientcert_subject_header_name       = (known after apply)
+      + routing_http_request_x_amzn_mtls_clientcert_validity_header_name      = (known after apply)
+      + routing_http_request_x_amzn_tls_cipher_suite_header_name              = (known after apply)
+      + routing_http_request_x_amzn_tls_version_header_name                   = (known after apply)
+      + routing_http_response_access_control_allow_credentials_header_value   = (known after apply)
+      + routing_http_response_access_control_allow_headers_header_value       = (known after apply)
+      + routing_http_response_access_control_allow_methods_header_value       = (known after apply)
+      + routing_http_response_access_control_allow_origin_header_value        = (known after apply)
+      + routing_http_response_access_control_expose_headers_header_value      = (known after apply)
+      + routing_http_response_access_control_max_age_header_value             = (known after apply)
+      + routing_http_response_content_security_policy_header_value            = (known after apply)
+      + routing_http_response_server_enabled                                  = (known after apply)
+      + routing_http_response_strict_transport_security_header_value          = (known after apply)
+      + routing_http_response_x_content_type_options_header_value             = (known after apply)
+      + routing_http_response_x_frame_options_header_value                    = (known after apply)
+      + ssl_policy                                                            = (known after apply)
+      + tags_all                                                              = {
+          + "Environment" = "prod"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "sentinel"
+        }
+      + tcp_idle_timeout_seconds                                              = (known after apply)
+
+      + default_action {
+          + order            = (known after apply)
+          + target_group_arn = (known after apply)
+          + type             = "forward"
+        }
+
+      + mutual_authentication (known after apply)
+    }
+
+  # aws_lb_listener_rule.live will be created
+  + resource "aws_lb_listener_rule" "live" {
+      + arn          = (known after apply)
+      + id           = (known after apply)
+      + listener_arn = (known after apply)
+      + priority     = 10
+      + tags_all     = {
+          + "Environment" = "prod"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "sentinel"
+        }
+
+      + action {
+          + order            = (known after apply)
+          + target_group_arn = (known after apply)
+          + type             = "forward"
+        }
+
+      + condition {
+          + path_pattern {
+              + values = [
+                  + "/live",
+                  + "/live/*",
+                ]
+            }
+        }
+    }
+
+  # aws_lb_target_group.stream will be created
+  + resource "aws_lb_target_group" "stream" {
+      + arn                                = (known after apply)
+      + arn_suffix                         = (known after apply)
+      + connection_termination             = (known after apply)
+      + deregistration_delay               = "10"
+      + id                                 = (known after apply)
+      + ip_address_type                    = (known after apply)
+      + lambda_multi_value_headers_enabled = false
+      + load_balancer_arns                 = (known after apply)
+      + load_balancing_algorithm_type      = (known after apply)
+      + load_balancing_anomaly_mitigation  = (known after apply)
+      + load_balancing_cross_zone_enabled  = (known after apply)
+      + name                               = "sentinel-prod-stream"
+      + name_prefix                        = (known after apply)
+      + port                               = 8003
+      + preserve_client_ip                 = (known after apply)
+      + protocol                           = "HTTP"
+      + protocol_version                   = (known after apply)
+      + proxy_protocol_v2                  = false
+      + slow_start                         = 0
+      + tags_all                           = {
+          + "Environment" = "prod"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "sentinel"
+        }
+      + target_type                        = "ip"
+      + vpc_id                             = (known after apply)
+
+      + health_check {
+          + enabled             = true
+          + healthy_threshold   = 3
+          + interval            = 30
+          + matcher             = "200"
+          + path                = "/live/health"
+          + port                = "traffic-port"
+          + protocol            = "HTTP"
+          + timeout             = (known after apply)
+          + unhealthy_threshold = 3
+        }
+
+      + stickiness (known after apply)
+
+      + target_failover (known after apply)
+
+      + target_group_health (known after apply)
+
+      + target_health_state (known after apply)
+    }
+
+  # aws_lb_target_group.ui will be created
+  + resource "aws_lb_target_group" "ui" {
+      + arn                                = (known after apply)
+      + arn_suffix                         = (known after apply)
+      + connection_termination             = (known after apply)
+      + deregistration_delay               = "10"
+      + id                                 = (known after apply)
+      + ip_address_type                    = (known after apply)
+      + lambda_multi_value_headers_enabled = false
+      + load_balancer_arns                 = (known after apply)
+      + load_balancing_algorithm_type      = (known after apply)
+      + load_balancing_anomaly_mitigation  = (known after apply)
+      + load_balancing_cross_zone_enabled  = (known after apply)
+      + name                               = "sentinel-prod-ui"
+      + name_prefix                        = (known after apply)
+      + port                               = 8501
+      + preserve_client_ip                 = (known after apply)
+      + protocol                           = "HTTP"
+      + protocol_version                   = (known after apply)
+      + proxy_protocol_v2                  = false
+      + slow_start                         = 0
+      + tags_all                           = {
+          + "Environment" = "prod"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "sentinel"
+        }
+      + target_type                        = "ip"
+      + vpc_id                             = (known after apply)
+
+      + health_check {
+          + enabled             = true
+          + healthy_threshold   = 3
+          + interval            = 30
+          + matcher             = "200"
+          + path                = "/_stcore/health"
+          + port                = "traffic-port"
+          + protocol            = "HTTP"
+          + timeout             = (known after apply)
+          + unhealthy_threshold = 3
+        }
+
+      + stickiness (known after apply)
+
+      + target_failover (known after apply)
+
+      + target_group_health (known after apply)
+
+      + target_health_state (known after apply)
+    }
+
+  # aws_route_table.public will be created
+  + resource "aws_route_table" "public" {
+      + arn              = (known after apply)
+      + id               = (known after apply)
+      + owner_id         = (known after apply)
+      + propagating_vgws = (known after apply)
+      + route            = [
+          + {
+              + cidr_block                 = "0.0.0.0/0"
+              + gateway_id                 = (known after apply)
+                # (11 unchanged attributes hidden)
+            },
+        ]
+      + tags             = {
+          + "Name" = "sentinel-prod-public"
+        }
+      + tags_all         = {
+          + "Environment" = "prod"
+          + "ManagedBy"   = "terraform"
+          + "Name"        = "sentinel-prod-public"
+          + "Project"     = "sentinel"
+        }
+      + vpc_id           = (known after apply)
+    }
+
+  # aws_route_table_association.public[0] will be created
+  + resource "aws_route_table_association" "public" {
+      + id             = (known after apply)
+      + route_table_id = (known after apply)
+      + subnet_id      = (known after apply)
+    }
+
+  # aws_route_table_association.public[1] will be created
+  + resource "aws_route_table_association" "public" {
+      + id             = (known after apply)
+      + route_table_id = (known after apply)
+      + subnet_id      = (known after apply)
+    }
+
+  # aws_s3_bucket_public_access_block.data will be created
+  + resource "aws_s3_bucket_public_access_block" "data" {
+      + block_public_acls       = true
+      + block_public_policy     = true
+      + bucket                  = "sentinel-prod-data-271357389569"
+      + id                      = (known after apply)
+      + ignore_public_acls      = true
+      + restrict_public_buckets = true
+    }
+
+  # aws_s3_bucket_server_side_encryption_configuration.data will be created
+  + resource "aws_s3_bucket_server_side_encryption_configuration" "data" {
+      + bucket = "sentinel-prod-data-271357389569"
+      + id     = (known after apply)
+
+      + rule {
+          + apply_server_side_encryption_by_default {
+              + sse_algorithm     = "AES256"
+                # (1 unchanged attribute hidden)
+            }
+        }
+    }
+
+  # aws_security_group.alb will be created
+  + resource "aws_security_group" "alb" {
+      + arn                    = (known after apply)
+      + description            = "Managed by Terraform"
+      + egress                 = [
+          + {
+              + cidr_blocks      = [
+                  + "0.0.0.0/0",
+                ]
+              + from_port        = 0
+              + ipv6_cidr_blocks = []
+              + prefix_list_ids  = []
+              + protocol         = "-1"
+              + security_groups  = []
+              + self             = false
+              + to_port          = 0
+                # (1 unchanged attribute hidden)
+            },
+        ]
+      + id                     = (known after apply)
+      + ingress                = [
+          + {
+              + cidr_blocks      = [
+                  + "0.0.0.0/0",
+                ]
+              + from_port        = 80
+              + ipv6_cidr_blocks = []
+              + prefix_list_ids  = []
+              + protocol         = "tcp"
+              + security_groups  = []
+              + self             = false
+              + to_port          = 80
+                # (1 unchanged attribute hidden)
+            },
+        ]
+      + name                   = "sentinel-prod-alb"
+      + name_prefix            = (known after apply)
+      + owner_id               = (known after apply)
+      + revoke_rules_on_delete = false
+      + tags_all               = {
+          + "Environment" = "prod"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "sentinel"
+        }
+      + vpc_id                 = (known after apply)
+    }
+
+  # aws_security_group.app will be created
+  + resource "aws_security_group" "app" {
+      + arn                    = (known after apply)
+      + description            = "Managed by Terraform"
+      + egress                 = [
+          + {
+              + cidr_blocks      = [
+                  + "0.0.0.0/0",
+                ]
+              + from_port        = 0
+              + ipv6_cidr_blocks = []
+              + prefix_list_ids  = []
+              + protocol         = "-1"
+              + security_groups  = []
+              + self             = false
+              + to_port          = 0
+                # (1 unchanged attribute hidden)
+            },
+        ]
+      + id                     = (known after apply)
+      + ingress                = [
+          + {
+              + cidr_blocks      = []
+              + description      = "dashboard from the ALB only"
+              + from_port        = 8501
+              + ipv6_cidr_blocks = []
+              + prefix_list_ids  = []
+              + protocol         = "tcp"
+              + security_groups  = (known after apply)
+              + self             = false
+              + to_port          = 8501
+            },
+          + {
+              + cidr_blocks      = []
+              + description      = "stream service (flow page, analytics API) from the ALB only"
+              + from_port        = 8003
+              + ipv6_cidr_blocks = []
+              + prefix_list_ids  = []
+              + protocol         = "tcp"
+              + security_groups  = (known after apply)
+              + self             = false
+              + to_port          = 8003
+            },
+        ]
+      + name                   = "sentinel-prod-app"
+      + name_prefix            = (known after apply)
+      + owner_id               = (known after apply)
+      + revoke_rules_on_delete = false
+      + tags_all               = {
+          + "Environment" = "prod"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "sentinel"
+        }
+      + vpc_id                 = (known after apply)
+    }
+
+  # aws_sns_topic.actions will be created
+  + resource "aws_sns_topic" "actions" {
+      + arn                         = (known after apply)
+      + beginning_archive_time      = (known after apply)
+      + content_based_deduplication = false
+      + fifo_throughput_scope       = (known after apply)
+      + fifo_topic                  = false
+      + id                          = (known after apply)
+      + name                        = "sentinel-prod-fraud-actions"
+      + name_prefix                 = (known after apply)
+      + owner                       = (known after apply)
+      + policy                      = (known after apply)
+      + signature_version           = (known after apply)
+      + tags_all                    = {
+          + "Environment" = "prod"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "sentinel"
+        }
+      + tracing_config              = (known after apply)
+    }
+
+  # aws_sns_topic.alerts will be created
+  + resource "aws_sns_topic" "alerts" {
+      + arn                         = (known after apply)
+      + beginning_archive_time      = (known after apply)
+      + content_based_deduplication = false
+      + fifo_throughput_scope       = (known after apply)
+      + fifo_topic                  = false
+      + id                          = (known after apply)
+      + name                        = "sentinel-prod-alerts"
+      + name_prefix                 = (known after apply)
+      + owner                       = (known after apply)
+      + policy                      = (known after apply)
+      + signature_version           = (known after apply)
+      + tags_all                    = {
+          + "Environment" = "prod"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "sentinel"
+        }
+      + tracing_config              = (known after apply)
+    }
+
+  # aws_sqs_queue.this["decisions"] will be created
+  + resource "aws_sqs_queue" "this" {
+      + arn                               = (known after apply)
+      + content_based_deduplication       = false
+      + deduplication_scope               = (known after apply)
+      + delay_seconds                     = 0
+      + fifo_queue                        = false
+      + fifo_throughput_limit             = (known after apply)
+      + id                                = (known after apply)
+      + kms_data_key_reuse_period_seconds = 0
+      + max_message_size                  = 262144
+      + message_retention_seconds         = 86400
+      + name                              = "sentinel-prod-decisions"
+      + name_prefix                       = (known after apply)
+      + policy                            = (known after apply)
+      + receive_wait_time_seconds         = 0
+      + redrive_allow_policy              = (known after apply)
+      + redrive_policy                    = (known after apply)
+      + sqs_managed_sse_enabled           = true
+      + tags_all                          = {
+          + "Environment" = "prod"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "sentinel"
+        }
+      + url                               = (known after apply)
+      + visibility_timeout_seconds        = 30
+    }
+
+  # aws_sqs_queue.this["transactions"] will be created
+  + resource "aws_sqs_queue" "this" {
+      + arn                               = (known after apply)
+      + content_based_deduplication       = false
+      + deduplication_scope               = (known after apply)
+      + delay_seconds                     = 0
+      + fifo_queue                        = false
+      + fifo_throughput_limit             = (known after apply)
+      + id                                = (known after apply)
+      + kms_data_key_reuse_period_seconds = 0
+      + max_message_size                  = 262144
+      + message_retention_seconds         = 86400
+      + name                              = "sentinel-prod-transactions"
+      + name_prefix                       = (known after apply)
+      + policy                            = (known after apply)
+      + receive_wait_time_seconds         = 0
+      + redrive_allow_policy              = (known after apply)
+      + redrive_policy                    = (known after apply)
+      + sqs_managed_sse_enabled           = true
+      + tags_all                          = {
+          + "Environment" = "prod"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "sentinel"
+        }
+      + url                               = (known after apply)
+      + visibility_timeout_seconds        = 30
+    }
+
+  # aws_ssm_parameter.secret["control-key"] will be created
+  + resource "aws_ssm_parameter" "secret" {
+      + arn            = (known after apply)
+      + data_type      = (known after apply)
+      + has_value_wo   = (known after apply)
+      + id             = (known after apply)
+      + insecure_value = (known after apply)
+      + key_id         = (known after apply)
+      + name           = "/sentinel-prod/control-key"
+      + tags_all       = {
+          + "Environment" = "prod"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "sentinel"
+        }
+      + tier           = (known after apply)
+      + type           = "SecureString"
+      + value          = (sensitive value)
+      + value_wo       = (write-only attribute)
+      + version        = (known after apply)
+    }
+
+  # aws_ssm_parameter.secret["model-api-key"] will be created
+  + resource "aws_ssm_parameter" "secret" {
+      + arn            = (known after apply)
+      + data_type      = (known after apply)
+      + has_value_wo   = (known after apply)
+      + id             = (known after apply)
+      + insecure_value = (known after apply)
+      + key_id         = (known after apply)
+      + name           = "/sentinel-prod/model-api-key"
+      + tags_all       = {
+          + "Environment" = "prod"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "sentinel"
+        }
+      + tier           = (known after apply)
+      + type           = "SecureString"
+      + value          = (sensitive value)
+      + value_wo       = (write-only attribute)
+      + version        = (known after apply)
+    }
+
+  # aws_subnet.public[0] will be created
+  + resource "aws_subnet" "public" {
+      + arn                                            = (known after apply)
+      + assign_ipv6_address_on_creation                = false
+      + availability_zone                              = "ap-southeast-2a"
+      + availability_zone_id                           = (known after apply)
+      + cidr_block                                     = "10.40.0.0/24"
+      + enable_dns64                                   = false
+      + enable_resource_name_dns_a_record_on_launch    = false
+      + enable_resource_name_dns_aaaa_record_on_launch = false
+      + id                                             = (known after apply)
+      + ipv6_cidr_block_association_id                 = (known after apply)
+      + ipv6_native                                    = false
+      + map_public_ip_on_launch                        = true
+      + owner_id                                       = (known after apply)
+      + private_dns_hostname_type_on_launch            = (known after apply)
+      + tags                                           = {
+          + "Name" = "sentinel-prod-public-0"
+        }
+      + tags_all                                       = {
+          + "Environment" = "prod"
+          + "ManagedBy"   = "terraform"
+          + "Name"        = "sentinel-prod-public-0"
+          + "Project"     = "sentinel"
+        }
+      + vpc_id                                         = (known after apply)
+    }
+
+  # aws_subnet.public[1] will be created
+  + resource "aws_subnet" "public" {
+      + arn                                            = (known after apply)
+      + assign_ipv6_address_on_creation                = false
+      + availability_zone                              = "ap-southeast-2b"
+      + availability_zone_id                           = (known after apply)
+      + cidr_block                                     = "10.40.1.0/24"
+      + enable_dns64                                   = false
+      + enable_resource_name_dns_a_record_on_launch    = false
+      + enable_resource_name_dns_aaaa_record_on_launch = false
+      + id                                             = (known after apply)
+      + ipv6_cidr_block_association_id                 = (known after apply)
+      + ipv6_native                                    = false
+      + map_public_ip_on_launch                        = true
+      + owner_id                                       = (known after apply)
+      + private_dns_hostname_type_on_launch            = (known after apply)
+      + tags                                           = {
+          + "Name" = "sentinel-prod-public-1"
+        }
+      + tags_all                                       = {
+          + "Environment" = "prod"
+          + "ManagedBy"   = "terraform"
+          + "Name"        = "sentinel-prod-public-1"
+          + "Project"     = "sentinel"
+        }
+      + vpc_id                                         = (known after apply)
+    }
+
+  # aws_vpc.this will be created
+  + resource "aws_vpc" "this" {
+      + arn                                  = (known after apply)
+      + cidr_block                           = "10.40.0.0/16"
+      + default_network_acl_id               = (known after apply)
+      + default_route_table_id               = (known after apply)
+      + default_security_group_id            = (known after apply)
+      + dhcp_options_id                      = (known after apply)
+      + enable_dns_hostnames                 = true
+      + enable_dns_support                   = true
+      + enable_network_address_usage_metrics = (known after apply)
+      + id                                   = (known after apply)
+      + instance_tenancy                     = "default"
+      + ipv6_association_id                  = (known after apply)
+      + ipv6_cidr_block                      = (known after apply)
+      + ipv6_cidr_block_network_border_group = (known after apply)
+      + main_route_table_id                  = (known after apply)
+      + owner_id                             = (known after apply)
+      + tags                                 = {
+          + "Name" = "sentinel-prod"
+        }
+      + tags_all                             = {
+          + "Environment" = "prod"
+          + "ManagedBy"   = "terraform"
+          + "Name"        = "sentinel-prod"
+          + "Project"     = "sentinel"
+        }
+    }
+
+  # random_password.control_key will be created
+  + resource "random_password" "control_key" {
+      + bcrypt_hash = (sensitive value)
+      + id          = (known after apply)
+      + length      = 40
+      + lower       = true
+      + min_lower   = 0
+      + min_numeric = 0
+      + min_special = 0
+      + min_upper   = 0
+      + number      = true
+      + numeric     = true
+      + result      = (sensitive value)
+      + special     = false
+      + upper       = true
+    }
+
+  # random_password.model_api_key will be created
+  + resource "random_password" "model_api_key" {
+      + bcrypt_hash = (sensitive value)
+      + id          = (known after apply)
+      + length      = 40
+      + lower       = true
+      + min_lower   = 0
+      + min_numeric = 0
+      + min_special = 0
+      + min_upper   = 0
+      + number      = true
+      + numeric     = true
+      + result      = (sensitive value)
+      + special     = false
+      + upper       = true
+    }
+
+Plan: 47 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + actions_topic_arn    = (known after apply)
+  + alerts_topic_arn     = (known after apply)
+  + analytics_api        = (known after apply)
+  + cloudwatch_dashboard = "https://ap-southeast-2.console.aws.amazon.com/cloudwatch/home?region=ap-southeast-2#dashboards/dashboard/sentinel-prod"
+  + cluster              = "sentinel-prod"
+  + dashboard_url        = (known after apply)
+  + flow_url             = (known after apply)
+  + kinesis_streams      = {}
+  + model_urls           = {
+      + lora  = "http://149.36.0.206:8000"
+      + qlora = "http://149.36.0.206:8002"
+      + xgb   = "http://149.36.0.206:8001"
+    }
+  + services             = [
+      + "sentinel-prod-app",
+    ]
+  + sqs_queues           = {
+      + decisions    = "sentinel-prod-decisions"
+      + transactions = "sentinel-prod-transactions"
+    }
+random_password.model_api_key: Creating...
+random_password.control_key: Creating...
+random_password.model_api_key: Creation complete after 0s [id=none]
+random_password.control_key: Creation complete after 0s [id=none]
+aws_s3_bucket_public_access_block.data: Creating...
+aws_cloudwatch_log_group.container_insights: Creating...
+aws_sqs_queue.this["transactions"]: Creating...
+aws_sqs_queue.this["decisions"]: Creating...
+aws_ssm_parameter.secret["model-api-key"]: Creating...
+aws_iam_role.execution: Creating...
+aws_vpc.this: Creating...
+aws_iam_role.task: Creating...
+aws_sns_topic.actions: Creating...
+aws_sns_topic.alerts: Creating...
+aws_s3_bucket_public_access_block.data: Creation complete after 2s [id=sentinel-prod-data-271357389569]
+aws_ssm_parameter.secret["control-key"]: Creating...
+aws_iam_role.task: Creation complete after 2s [id=sentinel-prod-task]
+aws_s3_bucket_server_side_encryption_configuration.data: Creating...
+aws_iam_role.execution: Creation complete after 2s [id=sentinel-prod-task-execution]
+aws_cloudwatch_log_group.app["xgboost"]: Creating...
+aws_cloudwatch_log_group.container_insights: Creation complete after 2s [id=/aws/ecs/containerinsights/sentinel-prod/performance]
+aws_cloudwatch_log_group.app["stream"]: Creating...
+aws_ssm_parameter.secret["model-api-key"]: Creation complete after 3s [id=/sentinel-prod/model-api-key]
+aws_cloudwatch_log_group.app["ui"]: Creating...
+aws_s3_bucket_server_side_encryption_configuration.data: Creation complete after 1s [id=sentinel-prod-data-271357389569]
+aws_ecr_lifecycle_policy.this["ui"]: Creating...
+aws_sns_topic.alerts: Creation complete after 3s [id=arn:aws:sns:ap-southeast-2:271357389569:sentinel-prod-alerts]
+aws_ecr_lifecycle_policy.this["stream"]: Creating...
+aws_sns_topic.actions: Creation complete after 4s [id=arn:aws:sns:ap-southeast-2:271357389569:sentinel-prod-fraud-actions]
+aws_ecr_lifecycle_policy.this["xgboost"]: Creating...
+aws_cloudwatch_log_group.app["xgboost"]: Creation complete after 2s [id=/ecs/sentinel-prod/xgboost]
+aws_iam_role_policy_attachment.execution: Creating...
+aws_ssm_parameter.secret["control-key"]: Creation complete after 2s [id=/sentinel-prod/control-key]
+aws_ecs_cluster.this: Creating...
+aws_cloudwatch_log_group.app["ui"]: Creation complete after 1s [id=/ecs/sentinel-prod/ui]
+aws_iam_role_policy.execution_secrets: Creating...
+aws_iam_role_policy_attachment.execution: Creation complete after 0s [id=sentinel-prod-task-execution-20261206050938136400000001]
+aws_cloudwatch_metric_alarm.models_unreachable: Creating...
+aws_cloudwatch_log_group.app["stream"]: Creation complete after 2s [id=/ecs/sentinel-prod/stream]
+aws_cloudwatch_metric_alarm.fraud_spike: Creating...
+aws_ecr_lifecycle_policy.this["stream"]: Creation complete after 2s [id=sentinel-prod/stream]
+aws_iam_role_policy.execution_secrets: Creation complete after 1s [id=sentinel-prod-task-execution:sentinel-prod-secrets]
+aws_ecr_lifecycle_policy.this["ui"]: Creation complete after 2s [id=sentinel-prod/ui]
+aws_ecr_lifecycle_policy.this["xgboost"]: Creation complete after 1s [id=sentinel-prod/xgboost]
+aws_cloudwatch_metric_alarm.fraud_spike: Creation complete after 2s [id=sentinel-prod-fraud-spike]
+aws_cloudwatch_metric_alarm.models_unreachable: Creation complete after 2s [id=sentinel-prod-models-unreachable]
+aws_vpc.this: Still creating... [10s elapsed]
+aws_sqs_queue.this["decisions"]: Still creating... [10s elapsed]
+aws_sqs_queue.this["transactions"]: Still creating... [10s elapsed]
+aws_ecs_cluster.this: Still creating... [10s elapsed]
+aws_vpc.this: Creation complete after 16s [id=vpc-0f06628e0122fde2a]
+aws_internet_gateway.this: Creating...
+aws_subnet.public[0]: Creating...
+aws_subnet.public[1]: Creating...
+aws_lb_target_group.ui: Creating...
+aws_lb_target_group.stream: Creating...
+aws_security_group.alb: Creating...
+aws_internet_gateway.this: Creation complete after 2s [id=igw-092759b65af85ac2b]
+aws_route_table.public: Creating...
+aws_ecs_cluster.this: Creation complete after 14s [id=arn:aws:ecs:ap-southeast-2:271357389569:cluster/sentinel-prod]
+aws_lb_target_group.stream: Creation complete after 4s [id=arn:aws:elasticloadbalancing:ap-southeast-2:271357389569:targetgroup/sentinel-prod-stream/3594b0b0c74efe93]
+aws_sqs_queue.this["transactions"]: Still creating... [20s elapsed]
+aws_sqs_queue.this["decisions"]: Still creating... [20s elapsed]
+aws_route_table.public: Creation complete after 3s [id=rtb-0f841311ba62fda05]
+aws_lb_target_group.ui: Creation complete after 5s [id=arn:aws:elasticloadbalancing:ap-southeast-2:271357389569:targetgroup/sentinel-prod-ui/5c84e954dbb5901b]
+aws_security_group.alb: Creation complete after 5s [id=sg-03157a2c2d0f03caa]
+aws_security_group.app: Creating...
+aws_subnet.public[0]: Still creating... [10s elapsed]
+aws_subnet.public[1]: Still creating... [10s elapsed]
+aws_security_group.app: Creation complete after 5s [id=sg-05f72ba1692166f54]
+aws_subnet.public[1]: Creation complete after 13s [id=subnet-09911eb8df716b526]
+aws_subnet.public[0]: Creation complete after 13s [id=subnet-0472b8499dc82fb14]
+aws_route_table_association.public[1]: Creating...
+aws_route_table_association.public[0]: Creating...
+aws_lb.this: Creating...
+aws_sqs_queue.this["decisions"]: Creation complete after 29s [id=https://sqs.ap-southeast-2.amazonaws.com/271357389569/sentinel-prod-decisions]
+aws_sqs_queue.this["transactions"]: Creation complete after 29s [id=https://sqs.ap-southeast-2.amazonaws.com/271357389569/sentinel-prod-transactions]
+data.aws_iam_policy_document.task: Reading...
+aws_cloudwatch_metric_alarm.stream_lag: Creating...
+data.aws_iam_policy_document.task: Read complete after 0s [id=3698835140]
+aws_ecs_task_definition.app: Creating...
+aws_iam_role_policy.task: Creating...
+aws_route_table_association.public[1]: Creation complete after 1s [id=rtbassoc-0e5e8895c682cc010]
+aws_route_table_association.public[0]: Creation complete after 1s [id=rtbassoc-01a4d959046893e56]
+aws_iam_role_policy.task: Creation complete after 1s [id=sentinel-prod-task:sentinel-prod-task]
+aws_ecs_task_definition.app: Creation complete after 1s [id=sentinel-prod-app]
+aws_cloudwatch_metric_alarm.stream_lag: Creation complete after 2s [id=sentinel-prod-sqs-oldest-message-age]
+aws_lb.this: Still creating... [10s elapsed]
+aws_lb.this: Still creating... [20s elapsed]
+aws_lb.this: Still creating... [30s elapsed]
+aws_lb.this: Still creating... [40s elapsed]
+aws_lb.this: Still creating... [50s elapsed]
+aws_lb.this: Still creating... [1m0s elapsed]
+aws_lb.this: Still creating... [1m10s elapsed]
+aws_lb.this: Still creating... [1m20s elapsed]
+aws_lb.this: Still creating... [1m30s elapsed]
+aws_lb.this: Still creating... [1m40s elapsed]
+aws_lb.this: Still creating... [1m50s elapsed]
+aws_lb.this: Still creating... [2m0s elapsed]
+aws_lb.this: Still creating... [2m10s elapsed]
+aws_lb.this: Creation complete after 2m16s [id=arn:aws:elasticloadbalancing:ap-southeast-2:271357389569:loadbalancer/app/sentinel-prod/a1912f62f330dc9d]
+aws_cloudwatch_dashboard.this: Creating...
+aws_cloudwatch_metric_alarm.alb_5xx: Creating...
+aws_cloudwatch_metric_alarm.dashboard_unhealthy: Creating...
+aws_lb_listener.http: Creating...
+aws_lb_listener.http: Creation complete after 1s [id=arn:aws:elasticloadbalancing:ap-southeast-2:271357389569:listener/app/sentinel-prod/a1912f62f330dc9d/0f48447280235b0a]
+aws_lb_listener_rule.live: Creating...
+aws_cloudwatch_metric_alarm.alb_5xx: Creation complete after 1s [id=sentinel-prod-alb-5xx]
+aws_cloudwatch_metric_alarm.dashboard_unhealthy: Creation complete after 1s [id=sentinel-prod-dashboard-unhealthy]
+aws_lb_listener_rule.live: Creation complete after 1s [id=arn:aws:elasticloadbalancing:ap-southeast-2:271357389569:listener-rule/app/sentinel-prod/a1912f62f330dc9d/0f48447280235b0a/c87f3e04011d7d46]
+aws_ecs_service.app: Creating...
+aws_cloudwatch_dashboard.this: Creation complete after 3s [id=sentinel-prod]
+aws_ecs_service.app: Creation complete after 3s [id=arn:aws:ecs:ap-southeast-2:271357389569:service/sentinel-prod/sentinel-prod-app]
+aws_cloudwatch_metric_alarm.task_cpu: Creating...
+aws_cloudwatch_metric_alarm.task_memory: Creating...
+aws_cloudwatch_metric_alarm.task_cpu: Creation complete after 1s [id=sentinel-prod-task-cpu-high]
+aws_cloudwatch_metric_alarm.task_memory: Creation complete after 1s [id=sentinel-prod-task-memory-high]
+Releasing state lock. This may take a few moments...
+
+Apply complete! Resources: 47 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+actions_topic_arn = "arn:aws:sns:ap-southeast-2:271357389569:sentinel-prod-fraud-actions"
+alerts_topic_arn = "arn:aws:sns:ap-southeast-2:271357389569:sentinel-prod-alerts"
+analytics_api = "http://sentinel-prod-2058399715.ap-southeast-2.elb.amazonaws.com/live/api/summary?minutes=60"
+cloudwatch_dashboard = "https://ap-southeast-2.console.aws.amazon.com/cloudwatch/home?region=ap-southeast-2#dashboards/dashboard/sentinel-prod"
+cluster = "sentinel-prod"
+dashboard_url = "http://sentinel-prod-2058399715.ap-southeast-2.elb.amazonaws.com"
+data_bucket = "sentinel-prod-data-271357389569"
+ecr = {
+  "stream" = "271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/stream"
+  "ui" = "271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/ui"
+  "xgboost" = "271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/xgboost"
+}
+flow_url = "http://sentinel-prod-2058399715.ap-southeast-2.elb.amazonaws.com/live/flow"
+kinesis_streams = {}
+model_urls = {
+  "lora" = "http://149.36.0.206:8000"
+  "qlora" = "http://149.36.0.206:8002"
+  "xgb" = "http://149.36.0.206:8001"
+}
+services = [
+  "sentinel-prod-app",
+]
+sqs_queues = {
+  "decisions" = "sentinel-prod-decisions"
+  "transactions" = "sentinel-prod-transactions"
+}
+
+==> Waiting for the ECS Fargate service to become stable (~3-5 min)
+
+==> SENTINEL is deployed
+  dashboard_url          http://sentinel-prod-2058399715.ap-southeast-2.elb.amazonaws.com
+  flow_url               http://sentinel-prod-2058399715.ap-southeast-2.elb.amazonaws.com/live/flow
+  analytics_api          http://sentinel-prod-2058399715.ap-southeast-2.elb.amazonaws.com/live/api/summary?minutes=60
+  cloudwatch_dashboard   https://ap-southeast-2.console.aws.amazon.com/cloudwatch/home?region=ap-southeast-2#dashboards/dashboard/sentinel-prod
+  sqs_queues             {'decisions': 'sentinel-prod-decisions', 'transactions': 'sentinel-prod-transactions'}
+  model_urls             {'lora': 'http://149.36.0.206:8000', 'qlora': 'http://149.36.0.206:8002', 'xgb': 'http://149.36.0.206:8001'}
+  Open the dashboard -> Live Flow -> 'Start auto traffic' to send transactions.
+
+=== PART 2: scripts/ops.py status ===
+$ terraform -chdir=D:\Euron\Work and Learn Super 30\Fast-Track\3. Project Work\Sentinel Project\Resource Files Sentinel Project\RF11. Project-sentinal-gpu-training-of-model-main\Project-sentinal-gpu-training-of-model-main\infra init -input=false -reconfigure -backend-config=bucket=sentinel-tfstate-271357389569-ap-southeast-2 -backend-config=key=sentinel/prod/terraform.tfstate -backend-config=region=ap-southeast-2 -backend-config=encrypt=true -backend-config=use_lockfile=true
+Initializing the backend...
+
+Successfully configured the backend "s3"! Terraform will automatically
+use this backend unless the backend configuration changes.
+Initializing provider plugins...
+- Reusing previous version of hashicorp/random from the dependency lock file
+- Reusing previous version of hashicorp/aws from the dependency lock file
+- Using previously-installed hashicorp/random v3.9.1
+- Using previously-installed hashicorp/aws v5.100.0
+
+Terraform has been successfully initialized!
+
+==> SENTINEL is deployed
+--------------------------------------------------------------------
+|                         DescribeServices                         |
++---------+------------+----------+---------------------+----------+
+| desired |  rollout   | running  |       service       | status   |
++---------+------------+----------+---------------------+----------+
+|  1      |  COMPLETED |  1       |  sentinel-prod-app  |  ACTIVE  |
++---------+------------+----------+---------------------+----------+
+  dashboard_url          http://sentinel-prod-2058399715.ap-southeast-2.elb.amazonaws.com
+  flow_url               http://sentinel-prod-2058399715.ap-southeast-2.elb.amazonaws.com/live/flow
+  analytics_api          http://sentinel-prod-2058399715.ap-southeast-2.elb.amazonaws.com/live/api/summary?minutes=60
+  cloudwatch_dashboard   https://ap-southeast-2.console.aws.amazon.com/cloudwatch/home?region=ap-southeast-2#dashboards/dashboard/sentinel-prod
+  sqs_queues             {'decisions': 'sentinel-prod-decisions', 'transactions': 'sentinel-prod-transactions'}
+  model_urls             {'lora': 'http://149.36.0.206:8000', 'qlora': 'http://149.36.0.206:8002', 'xgb': 'http://149.36.0.206:8001'}
+  Open the dashboard -> Live Flow -> 'Start auto traffic' to send transactions.
+
+
+=== PART 3: Amazon SQS Queue Attributes (ap-southeast-2) ===
+-- sentinel-prod-transactions --
+{
+    "Attributes": {
+        "QueueArn": "arn:aws:sqs:ap-southeast-2:271357389569:sentinel-prod-transactions",
+        "ApproximateNumberOfMessages": "0",
+        "ApproximateNumberOfMessagesNotVisible": "0",
+        "ApproximateNumberOfMessagesDelayed": "0",
+        "CreatedTimestamp": "1796533775",
+        "LastModifiedTimestamp": "1796533775",
+        "VisibilityTimeout": "30",
+        "MaximumMessageSize": "262144",
+        "MessageRetentionPeriod": "86400",
+        "DelaySeconds": "0",
+        "ReceiveMessageWaitTimeSeconds": "0",
+        "SqsManagedSseEnabled": "true"
+    }
+}
+
+-- sentinel-prod-decisions --
+{
+    "Attributes": {
+        "QueueArn": "arn:aws:sqs:ap-southeast-2:271357389569:sentinel-prod-decisions",
+        "ApproximateNumberOfMessages": "42",
+        "ApproximateNumberOfMessagesNotVisible": "0",
+        "ApproximateNumberOfMessagesDelayed": "0",
+        "CreatedTimestamp": "1796533775",
+        "LastModifiedTimestamp": "1796533775",
+        "VisibilityTimeout": "30",
+        "MaximumMessageSize": "262144",
+        "MessageRetentionPeriod": "86400",
+        "DelaySeconds": "0",
+        "ReceiveMessageWaitTimeSeconds": "0",
+        "SqsManagedSseEnabled": "true"
+    }
+}
+
+
+=== PART 4: Live CloudWatch Logs & GitHub Actions Verification ===
+2026-12-06T05:13:12.559000+00:00 stream/stream/f5c3c431390e42f5889633b773ecef19 INFO:     Started server process [7]
+2026-12-06T05:13:12.560000+00:00 stream/stream/f5c3c431390e42f5889633b773ecef19 INFO:     Waiting for application startup.
+2026-12-06T05:13:13.248000+00:00 stream/stream/f5c3c431390e42f5889633b773ecef19 INFO:     Application startup complete.
+2026-12-06T05:13:13.249000+00:00 stream/stream/f5c3c431390e42f5889633b773ecef19 INFO:     Uvicorn running on http://0.0.0.0:8003 (Press CTRL+C to quit)
+2026-12-06T05:13:13.269000+00:00 stream/stream/f5c3c431390e42f5889633b773ecef19 2026-12-06 05:13:13,269 | INFO | sentinel.processor | Consuming SQS https://sqs.ap-southeast-2.amazonaws.com/271357389569/sentinel-prod-transactions (champion=xgboost)
+2026-12-06T05:13:18.047000+00:00 stream/stream/f5c3c431390e42f5889633b773ecef19 INFO:     10.40.1.38:61658 - "GET /live/health HTTP/1.1" 200 OK
+2026-12-06T05:13:40.701000+00:00 stream/stream/f5c3c431390e42f5889633b773ecef19 INFO:     127.0.0.1:48164 - "GET /live/health HTTP/1.1" 200 OK
+2026-12-06T05:13:47.910000+00:00 stream/stream/f5c3c431390e42f5889633b773ecef19 INFO:     10.40.1.38:39116 - "GET /live/health HTTP/1.1" 200 OK
+2026-12-06T05:14:09.944000+00:00 stream/stream/f5c3c431390e42f5889633b773ecef19 INFO:     10.40.1.38:30644 - "GET /live/health HTTP/1.1" 200 OK
+2026-12-06T05:14:10.468000+00:00 stream/stream/f5c3c431390e42f5889633b773ecef19 INFO:     10.40.1.38:30658 - "GET /live/api/flow?since=0 HTTP/1.1" 200 OK
+2026-12-06T05:14:10.696000+00:00 stream/stream/f5c3c431390e42f5889633b773ecef19 INFO:     127.0.0.1:38596 - "GET /live/health HTTP/1.1" 200 OK
+2026-12-06T05:14:11.287000+00:00 stream/stream/f5c3c431390e42f5889633b773ecef19 INFO:     10.40.1.38:30644 - "GET /live/api/system HTTP/1.1" 200 OK
+2026-12-06T05:14:14.411000+00:00 stream/stream/f5c3c431390e42f5889633b773ecef19 2026-12-06 05:14:14,411 | INFO | sentinel_stream.generator | Dataset replay: 13889 rows (73 fraud) from s3://sentinel-prod-data-271357389569/data/sft/holdout
+2026-12-06T05:14:14.489000+00:00 stream/stream/f5c3c431390e42f5889633b773ecef19 INFO:     10.40.1.38:30644 - "POST /live/api/inject HTTP/1.1" 200 OK
+2026-12-06T05:14:15.003000+00:00 stream/stream/f5c3c431390e42f5889633b773ecef19 2026-12-06 05:14:15,003 | INFO | sentinel.producer | Auto traffic ON at 3.0 tx/s
+2026-12-06T05:14:15.004000+00:00 stream/stream/f5c3c431390e42f5889633b773ecef19 INFO:     10.40.1.38:30644 - "POST /live/api/producer HTTP/1.1" 200 OK
+2026-12-06T05:14:17.183000+00:00 stream/stream/f5c3c431390e42f5889633b773ecef19 2026-12-06 05:14:17,183 | INFO | sentinel.processor | metrics {"Transactions": 10, "Allowed": 3, "Reviewed": 7, "Blocked": 0, "LabelledFraud": 10, "FraudMissed": 3, "NoModel": 0, "lag_ms": 41}
+2026-12-06T05:14:17.932000+00:00 stream/stream/f5c3c431390e42f5889633b773ecef19 INFO:     10.40.1.38:42098 - "GET /live/health HTTP/1.1" 200 OK
+2026-12-06T05:14:23.508000+00:00 stream/stream/f5c3c431390e42f5889633b773ecef19 2026-12-06 05:14:23,508 | INFO | sentinel.producer | Auto traffic OFF after 42 transactions
+2026-12-06T05:14:23.510000+00:00 stream/stream/f5c3c431390e42f5889633b773ecef19 INFO:     10.40.1.38:42108 - "POST /live/api/producer HTTP/1.1" 200 OK
+2026-12-06T05:14:30.035000+00:00 stream/stream/f5c3c431390e42f5889633b773ecef19 INFO:     10.40.1.38:14672 - "GET /live/api/summary?minutes=60 HTTP/1.1" 200 OK
+2026-12-06T05:14:30.564000+00:00 stream/stream/f5c3c431390e42f5889633b773ecef19 INFO:     10.40.1.38:14672 - "GET /live/api/flow?since=0 HTTP/1.1" 200 OK
+2026-12-06T05:14:31.080000+00:00 stream/stream/f5c3c431390e42f5889633b773ecef19 INFO:     10.40.1.38:14682 - "GET /live/api/events?limit=20 HTTP/1.1" 200 OK
+2026-12-06T05:14:40.699000+00:00 stream/stream/f5c3c431390e42f5889633b773ecef19 INFO:     127.0.0.1:43220 - "GET /live/health HTTP/1.1" 200 OK
+2026-12-06T05:14:41.596000+00:00 stream/stream/f5c3c431390e42f5889633b773ecef19 INFO:     10.40.0.230:34646 - "GET /live/health HTTP/1.1" 200 OK
+2026-12-06T05:14:47.942000+00:00 stream/stream/f5c3c431390e42f5889633b773ecef19 INFO:     10.40.1.38:8868 - "GET /live/health HTTP/1.1" 200 OK
+---UI LOGS---
+2026-12-06T05:13:13.269000+00:00 ui/ui/f5c3c431390e42f5889633b773ecef19 2026-12-06 05:13:13.268 Uvicorn server started on 0.0.0.0:8501
+2026-12-06T05:13:13.554000+00:00 ui/ui/f5c3c431390e42f5889633b773ecef19   You can now view your Streamlit app in your browser.
+2026-12-06T05:13:13.554000+00:00 ui/ui/f5c3c431390e42f5889633b773ecef19   Local URL: http://localhost:8501
+2026-12-06T05:13:13.554000+00:00 ui/ui/f5c3c431390e42f5889633b773ecef19   Network URL: http://10.40.1.145:8501
+2026-12-06T05:13:13.554000+00:00 ui/ui/f5c3c431390e42f5889633b773ecef19   External URL: http://16.176.200.63:8501
+---GH CI---
+
+✓ main deploy · 47610781532
+Triggered via push about 16 minutes ago
+
+JOBS
+✓ ci / test (xgboost) in 29s (ID 145959746917)
+✓ ci / test (llm) in 49s (ID 145959747080)
+✓ ci / terraform in 28s (ID 145959747125)
+✓ ci / test (ui) in 44s (ID 145959747220)
+✓ ci / test (stream) in 33s (ID 145959747235)
+- deploy in 0s (ID 145959945653)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+ci / test (xgboost): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+ci / test (llm): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, hashicorp/setup-terraform@v3. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+ci / terraform: .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+ci / test (ui): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+ci / test (stream): .github#2
+
+
+For more information about a job, try: gh run view --job=<job-id>
+View this run on GitHub: https://github.com/pavanmajji18/Sentinel-GPU-Training-and-Deployment/actions/runs/47610781532
