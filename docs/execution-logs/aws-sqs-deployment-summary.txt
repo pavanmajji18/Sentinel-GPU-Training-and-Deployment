@@ -9,7 +9,7 @@ Command output:
   OK   terraform found
   OK   docker found
   OK   GitHub CLI logged in (CI/CD variables + secrets will be set)
-  OK   AWS identity arn:aws:iam::271357389569:user/pavan-dev  region ap-southeast-2
+  OK   AWS identity arn:aws:iam::<AWS_ACCOUNT_ID>:user/<iam-user>  region ap-southeast-2
   OK   Hyperstack LoRA reachable on :8000
   OK   Hyperstack XGBoost reachable on :8001
   OK   Hyperstack QLoRA reachable on :8002
@@ -18,21 +18,21 @@ Command output:
   ready to deploy
 
 ==> Bootstrap: Terraform state bucket + GitHub Actions OIDC role
-$ terraform -chdir=D:\Euron\Work and Learn Super 30\Fast-Track\3. Project Work\Sentinel Project\Resource Files Sentinel Project\RF11. Project-sentinal-gpu-training-of-model-main\Project-sentinal-gpu-training-of-model-main\infra\bootstrap init -input=false
+$ terraform -chdir=./infra\bootstrap init -input=false
 Initializing the backend...
 Initializing provider plugins...
 - Reusing previous version of hashicorp/aws from the dependency lock file
 - Using previously-installed hashicorp/aws v5.100.0
 
 Terraform has been successfully initialized!
-$ terraform -chdir=D:\Euron\Work and Learn Super 30\Fast-Track\3. Project Work\Sentinel Project\Resource Files Sentinel Project\RF11. Project-sentinal-gpu-training-of-model-main\Project-sentinal-gpu-training-of-model-main\infra\bootstrap apply -auto-approve -input=false -var=region=ap-southeast-2 -var=project=sentinel -var=github_repo=pavanmajji18/Sentinel-GPU-Training-and-Deployment -var=create_oidc_provider=true
+$ terraform -chdir=./infra\bootstrap apply -auto-approve -input=false -var=region=ap-southeast-2 -var=project=sentinel -var=github_repo=pavanmajji18/Sentinel-GPU-Training-and-Deployment -var=create_oidc_provider=true
 data.aws_caller_identity.me: Reading...
-aws_iam_openid_connect_provider.github[0]: Refreshing state... [id=arn:aws:iam::271357389569:oidc-provider/token.actions.githubusercontent.com]
-data.aws_caller_identity.me: Read complete after 1s [id=271357389569]
-aws_s3_bucket.state: Refreshing state... [id=sentinel-tfstate-271357389569-ap-southeast-2]
-aws_s3_bucket_public_access_block.state: Refreshing state... [id=sentinel-tfstate-271357389569-ap-southeast-2]
-aws_s3_bucket_versioning.state: Refreshing state... [id=sentinel-tfstate-271357389569-ap-southeast-2]
-aws_s3_bucket_server_side_encryption_configuration.state: Refreshing state... [id=sentinel-tfstate-271357389569-ap-southeast-2]
+aws_iam_openid_connect_provider.github[0]: Refreshing state... [id=arn:aws:iam::<AWS_ACCOUNT_ID>:oidc-provider/token.actions.githubusercontent.com]
+data.aws_caller_identity.me: Read complete after 1s [id=<AWS_ACCOUNT_ID>]
+aws_s3_bucket.state: Refreshing state... [id=sentinel-tfstate-<AWS_ACCOUNT_ID>-ap-southeast-2]
+aws_s3_bucket_public_access_block.state: Refreshing state... [id=sentinel-tfstate-<AWS_ACCOUNT_ID>-ap-southeast-2]
+aws_s3_bucket_versioning.state: Refreshing state... [id=sentinel-tfstate-<AWS_ACCOUNT_ID>-ap-southeast-2]
+aws_s3_bucket_server_side_encryption_configuration.state: Refreshing state... [id=sentinel-tfstate-<AWS_ACCOUNT_ID>-ap-southeast-2]
 
 Terraform used the selected providers to generate the following execution
 plan. Resource actions are indicated with the following symbols:
@@ -61,7 +61,7 @@ Terraform will perform the following actions:
                         }
                       + Effect    = "Allow"
                       + Principal = {
-                          + Federated = "arn:aws:iam::271357389569:oidc-provider/token.actions.githubusercontent.com"
+                          + Federated = "arn:aws:iam::<AWS_ACCOUNT_ID>:oidc-provider/token.actions.githubusercontent.com"
                         }
                     },
                 ]
@@ -98,9 +98,9 @@ Terraform will perform the following actions:
                       + Action   = "iam:*"
                       + Effect   = "Allow"
                       + Resource = [
-                          + "arn:aws:iam::271357389569:role/sentinel-*",
-                          + "arn:aws:iam::271357389569:policy/sentinel-*",
-                          + "arn:aws:iam::271357389569:instance-profile/sentinel-*",
+                          + "arn:aws:iam::<AWS_ACCOUNT_ID>:role/sentinel-*",
+                          + "arn:aws:iam::<AWS_ACCOUNT_ID>:policy/sentinel-*",
+                          + "arn:aws:iam::<AWS_ACCOUNT_ID>:instance-profile/sentinel-*",
                         ]
                       + Sid      = "ManageOnlyProjectIam"
                     },
@@ -148,19 +148,19 @@ Apply complete! Resources: 3 added, 0 changed, 0 destroyed.
 
 Outputs:
 
-github_role_arn = "arn:aws:iam::271357389569:role/sentinel-github-deploy"
+github_role_arn = "arn:aws:iam::<AWS_ACCOUNT_ID>:role/sentinel-github-deploy"
 region = "ap-southeast-2"
-state_bucket = "sentinel-tfstate-271357389569-ap-southeast-2"
+state_bucket = "sentinel-tfstate-<AWS_ACCOUNT_ID>-ap-southeast-2"
 
 ==> Configuring GitHub repo pavanmajji18/Sentinel-GPU-Training-and-Deployment (Actions variables)
-$ gh variable set AWS_ROLE_ARN --body arn:aws:iam::271357389569:role/sentinel-github-deploy -R pavanmajji18/Sentinel-GPU-Training-and-Deployment
+$ gh variable set AWS_ROLE_ARN --body arn:aws:iam::<AWS_ACCOUNT_ID>:role/sentinel-github-deploy -R pavanmajji18/Sentinel-GPU-Training-and-Deployment
 $ gh variable set AWS_REGION --body ap-southeast-2 -R pavanmajji18/Sentinel-GPU-Training-and-Deployment
 $ gh variable set PROJECT --body sentinel -R pavanmajji18/Sentinel-GPU-Training-and-Deployment
 $ gh variable set ENVIRONMENT --body prod -R pavanmajji18/Sentinel-GPU-Training-and-Deployment
 $ gh variable set STREAM_BACKEND --body sqs -R pavanmajji18/Sentinel-GPU-Training-and-Deployment
-$ gh variable set HYPERSTACK_HOST --body 149.36.0.206 -R pavanmajji18/Sentinel-GPU-Training-and-Deployment
+$ gh variable set HYPERSTACK_HOST --body <HYPERSTACK_VM_IP> -R pavanmajji18/Sentinel-GPU-Training-and-Deployment
 $ gh secret set MODEL_API_KEY -R pavanmajji18/Sentinel-GPU-Training-and-Deployment
-$ terraform -chdir=D:\Euron\Work and Learn Super 30\Fast-Track\3. Project Work\Sentinel Project\Resource Files Sentinel Project\RF11. Project-sentinal-gpu-training-of-model-main\Project-sentinal-gpu-training-of-model-main\infra init -input=false -reconfigure -backend-config=bucket=sentinel-tfstate-271357389569-ap-southeast-2 -backend-config=key=sentinel/prod/terraform.tfstate -backend-config=region=ap-southeast-2 -backend-config=encrypt=true -backend-config=use_lockfile=true
+$ terraform -chdir=./infra init -input=false -reconfigure -backend-config=bucket=sentinel-tfstate-<AWS_ACCOUNT_ID>-ap-southeast-2 -backend-config=key=sentinel/prod/terraform.tfstate -backend-config=region=ap-southeast-2 -backend-config=encrypt=true -backend-config=use_lockfile=true
 Initializing the backend...
 
 Successfully configured the backend "s3"! Terraform will automatically
@@ -174,9 +174,9 @@ Initializing provider plugins...
 Terraform has been successfully initialized!
 
 ==> Create registries + dataset bucket first (images must exist before the service)
-$ terraform -chdir=D:\Euron\Work and Learn Super 30\Fast-Track\3. Project Work\Sentinel Project\Resource Files Sentinel Project\RF11. Project-sentinal-gpu-training-of-model-main\Project-sentinal-gpu-training-of-model-main\infra apply -auto-approve -input=false -var=region=ap-southeast-2 -var=project=sentinel -var=environment=prod -var=stream_backend=sqs -target=aws_ecr_repository.this -target=aws_s3_bucket.data
+$ terraform -chdir=./infra apply -auto-approve -input=false -var=region=ap-southeast-2 -var=project=sentinel -var=environment=prod -var=stream_backend=sqs -target=aws_ecr_repository.this -target=aws_s3_bucket.data
 data.aws_caller_identity.me: Reading...
-data.aws_caller_identity.me: Read complete after 0s [id=271357389569]
+data.aws_caller_identity.me: Read complete after 0s [id=<AWS_ACCOUNT_ID>]
 
 Terraform used the selected providers to generate the following execution
 plan. Resource actions are indicated with the following symbols:
@@ -249,7 +249,7 @@ Terraform will perform the following actions:
       + acceleration_status         = (known after apply)
       + acl                         = (known after apply)
       + arn                         = (known after apply)
-      + bucket                      = "sentinel-prod-data-271357389569"
+      + bucket                      = "sentinel-prod-data-<AWS_ACCOUNT_ID>"
       + bucket_domain_name          = (known after apply)
       + bucket_prefix               = (known after apply)
       + bucket_regional_domain_name = (known after apply)
@@ -290,7 +290,7 @@ Terraform will perform the following actions:
 Plan: 4 to add, 0 to change, 0 to destroy.
 
 Changes to Outputs:
-  + data_bucket = "sentinel-prod-data-271357389569"
+  + data_bucket = "sentinel-prod-data-<AWS_ACCOUNT_ID>"
   + ecr         = {
       + stream  = (known after apply)
       + ui      = (known after apply)
@@ -303,7 +303,7 @@ aws_s3_bucket.data: Creating...
 aws_ecr_repository.this["stream"]: Creation complete after 2s [id=sentinel-prod/stream]
 aws_ecr_repository.this["ui"]: Creation complete after 2s [id=sentinel-prod/ui]
 aws_ecr_repository.this["xgboost"]: Creation complete after 2s [id=sentinel-prod/xgboost]
-aws_s3_bucket.data: Creation complete after 8s [id=sentinel-prod-data-271357389569]
+aws_s3_bucket.data: Creation complete after 8s [id=sentinel-prod-data-<AWS_ACCOUNT_ID>]
 ╷
 │ Warning: Resource targeting is in effect
 │ 
@@ -335,17 +335,17 @@ Apply complete! Resources: 4 added, 0 changed, 0 destroyed.
 
 Outputs:
 
-data_bucket = "sentinel-prod-data-271357389569"
+data_bucket = "sentinel-prod-data-<AWS_ACCOUNT_ID>"
 ecr = {
-  "stream" = "271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/stream"
-  "ui" = "271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/ui"
-  "xgboost" = "271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/xgboost"
+  "stream" = "<AWS_ACCOUNT_ID>.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/stream"
+  "ui" = "<AWS_ACCOUNT_ID>.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/ui"
+  "xgboost" = "<AWS_ACCOUNT_ID>.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/xgboost"
 }
 
-==> Build + push images to ECR (271357389569.dkr.ecr.ap-southeast-2.amazonaws.com) tag d90887d640
-$ docker login --username AWS --password-stdin 271357389569.dkr.ecr.ap-southeast-2.amazonaws.com
+==> Build + push images to ECR (<AWS_ACCOUNT_ID>.dkr.ecr.ap-southeast-2.amazonaws.com) tag d90887d640
+$ docker login --username AWS --password-stdin <AWS_ACCOUNT_ID>.dkr.ecr.ap-southeast-2.amazonaws.com
 Login Succeeded
-$ docker build --platform linux/amd64 -f ui/Dockerfile -t 271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/ui:d90887d640 -t 271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/ui:latest ui
+$ docker build --platform linux/amd64 -f ui/Dockerfile -t <AWS_ACCOUNT_ID>.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/ui:d90887d640 -t <AWS_ACCOUNT_ID>.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/ui:latest ui
 #0 building with "desktop-linux" instance using docker driver
 
 #1 [internal] load build definition from Dockerfile
@@ -395,15 +395,15 @@ $ docker build --platform linux/amd64 -f ui/Dockerfile -t 271357389569.dkr.ecr.a
 #12 exporting attestation manifest sha256:1b70c2d23472b8d44cfbe9b713c107b7c36863cb1d7bbb872df46c445798b508 0.0s done
 #12 exporting manifest list sha256:2f5fb2c2552552cbf9062d55053ed0cefd00aa0b9ca24d760f8facb90aee59b7
 #12 exporting manifest list sha256:2f5fb2c2552552cbf9062d55053ed0cefd00aa0b9ca24d760f8facb90aee59b7 0.0s done
-#12 naming to 271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/ui:d90887d640 done
-#12 unpacking to 271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/ui:d90887d640 done
-#12 naming to 271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/ui:latest done
-#12 unpacking to 271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/ui:latest done
+#12 naming to <AWS_ACCOUNT_ID>.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/ui:d90887d640 done
+#12 unpacking to <AWS_ACCOUNT_ID>.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/ui:d90887d640 done
+#12 naming to <AWS_ACCOUNT_ID>.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/ui:latest done
+#12 unpacking to <AWS_ACCOUNT_ID>.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/ui:latest done
 #12 DONE 0.1s
 
 View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/4jhia3debsv9rou0c4fk52psl
-$ docker push 271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/ui:d90887d640
-The push refers to repository [271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/ui]
+$ docker push <AWS_ACCOUNT_ID>.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/ui:d90887d640
+The push refers to repository [<AWS_ACCOUNT_ID>.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/ui]
 44136fa355b3: Pushed
 dab56882e363: Pushed
 286d8c291daa: Pushed
@@ -416,8 +416,8 @@ c43ddadf6cea: Pushed
 e3e428093f5e: Pushed
 2094129be53c: Pushed
 d90887d640: digest: sha256:2f5fb2c2552552cbf9062d55053ed0cefd00aa0b9ca24d760f8facb90aee59b7 size: 856
-$ docker push 271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/ui:latest
-The push refers to repository [271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/ui]
+$ docker push <AWS_ACCOUNT_ID>.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/ui:latest
+The push refers to repository [<AWS_ACCOUNT_ID>.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/ui]
 30cf67d7101c: Layer already exists
 40748add9f4f: Layer already exists
 dab56882e363: Already exists
@@ -430,7 +430,7 @@ c64d5b14607f: Layer already exists
 c43ddadf6cea: Layer already exists
 2094129be53c: Layer already exists
 latest: digest: sha256:2f5fb2c2552552cbf9062d55053ed0cefd00aa0b9ca24d760f8facb90aee59b7 size: 856
-$ docker build --platform linux/amd64 -f stream/Dockerfile -t 271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/stream:d90887d640 -t 271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/stream:latest stream
+$ docker build --platform linux/amd64 -f stream/Dockerfile -t <AWS_ACCOUNT_ID>.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/stream:d90887d640 -t <AWS_ACCOUNT_ID>.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/stream:latest stream
 #0 building with "desktop-linux" instance using docker driver
 
 #1 [internal] load build definition from Dockerfile
@@ -479,16 +479,16 @@ $ docker build --platform linux/amd64 -f stream/Dockerfile -t 271357389569.dkr.e
 #12 exporting config sha256:ec6542df653cdf3383793269906b2d39d76f16740f6fe37548f85d52e5d3b03a done
 #12 exporting attestation manifest sha256:0727c2588a509e441a108949a3450d39f663532e29fdd0f332b59c20aa6dc1e3 0.0s done
 #12 exporting manifest list sha256:5ea3fd688971c7efaf0a07fa1e50a865cca9fc248a159ee421d9b10c4fa78693 0.0s done
-#12 naming to 271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/stream:d90887d640
-#12 naming to 271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/stream:d90887d640 done
-#12 unpacking to 271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/stream:d90887d640 done
-#12 naming to 271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/stream:latest done
-#12 unpacking to 271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/stream:latest done
+#12 naming to <AWS_ACCOUNT_ID>.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/stream:d90887d640
+#12 naming to <AWS_ACCOUNT_ID>.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/stream:d90887d640 done
+#12 unpacking to <AWS_ACCOUNT_ID>.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/stream:d90887d640 done
+#12 naming to <AWS_ACCOUNT_ID>.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/stream:latest done
+#12 unpacking to <AWS_ACCOUNT_ID>.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/stream:latest done
 #12 DONE 0.1s
 
 View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/l3ns2k4kd3cti6ax93ise8cok
-$ docker push 271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/stream:d90887d640
-The push refers to repository [271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/stream]
+$ docker push <AWS_ACCOUNT_ID>.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/stream:d90887d640
+The push refers to repository [<AWS_ACCOUNT_ID>.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/stream]
 ca2edd857953: Pushed
 44136fa355b3: Pushed
 286d8c291daa: Pushed
@@ -502,8 +502,8 @@ e3e428093f5e: Pushed
 40748add9f4f: Pushed
 9992c971e993: Pushed
 d90887d640: digest: sha256:5ea3fd688971c7efaf0a07fa1e50a865cca9fc248a159ee421d9b10c4fa78693 size: 856
-$ docker push 271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/stream:latest
-The push refers to repository [271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/stream]
+$ docker push <AWS_ACCOUNT_ID>.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/stream:latest
+The push refers to repository [<AWS_ACCOUNT_ID>.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/stream]
 40748add9f4f: Layer already exists
 30cf67d7101c: Layer already exists
 ca2edd857953: Already exists
@@ -517,7 +517,7 @@ e3e428093f5e: Layer already exists
 d020cb873757: Layer already exists
 9992c971e993: Layer already exists
 latest: digest: sha256:5ea3fd688971c7efaf0a07fa1e50a865cca9fc248a159ee421d9b10c4fa78693 size: 856
-$ docker build --platform linux/amd64 -f xgboost_benchmark/Dockerfile -t 271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/xgboost:d90887d640 -t 271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/xgboost:latest xgboost_benchmark
+$ docker build --platform linux/amd64 -f xgboost_benchmark/Dockerfile -t <AWS_ACCOUNT_ID>.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/xgboost:d90887d640 -t <AWS_ACCOUNT_ID>.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/xgboost:latest xgboost_benchmark
 #0 building with "desktop-linux" instance using docker driver
 
 #1 [internal] load build definition from Dockerfile
@@ -560,15 +560,15 @@ $ docker build --platform linux/amd64 -f xgboost_benchmark/Dockerfile -t 2713573
 #11 exporting config sha256:356fa3f0def662613e5e79658ca7932bfff28ac9e4b4568064d850f58fb12afd done
 #11 exporting attestation manifest sha256:fec83952905d7ddc5f2bebdfb1856ec12650b0f1b0d9f40eaeead152d5228b89 0.0s done
 #11 exporting manifest list sha256:6300fdee481d72de5ee4ea5b3b6088e61d91c5d79e57810042cd3d6ad1b9d4e6 0.0s done
-#11 naming to 271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/xgboost:d90887d640 done
-#11 unpacking to 271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/xgboost:d90887d640 done
-#11 naming to 271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/xgboost:latest done
-#11 unpacking to 271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/xgboost:latest done
+#11 naming to <AWS_ACCOUNT_ID>.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/xgboost:d90887d640 done
+#11 unpacking to <AWS_ACCOUNT_ID>.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/xgboost:d90887d640 done
+#11 naming to <AWS_ACCOUNT_ID>.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/xgboost:latest done
+#11 unpacking to <AWS_ACCOUNT_ID>.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/xgboost:latest done
 #11 DONE 0.1s
 
 View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/l6trigjxp5d15o7kxb2we8zk7
-$ docker push 271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/xgboost:d90887d640
-The push refers to repository [271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/xgboost]
+$ docker push <AWS_ACCOUNT_ID>.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/xgboost:d90887d640
+The push refers to repository [<AWS_ACCOUNT_ID>.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/xgboost]
 0169679d1484: Pushed
 44136fa355b3: Pushed
 286d8c291daa: Pushed
@@ -581,8 +581,8 @@ e3e428093f5e: Pushed
 40748add9f4f: Pushed
 51101e70ab52: Pushed
 d90887d640: digest: sha256:6300fdee481d72de5ee4ea5b3b6088e61d91c5d79e57810042cd3d6ad1b9d4e6 size: 856
-$ docker push 271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/xgboost:latest
-The push refers to repository [271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/xgboost]
+$ docker push <AWS_ACCOUNT_ID>.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/xgboost:latest
+The push refers to repository [<AWS_ACCOUNT_ID>.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/xgboost]
 0169679d1484: Already exists
 40748add9f4f: Layer already exists
 30cf67d7101c: Layer already exists
@@ -598,11 +598,11 @@ latest: digest: sha256:6300fdee481d72de5ee4ea5b3b6088e61d91c5d79e57810042cd3d6ad
 
 ==> Downloading the labelled holdout split from Supabase
 
-==> Uploading dataset to s3://sentinel-prod-data-271357389569/data/sft/holdout/
-$ aws s3 sync D:\Euron\Work and Learn Super 30\Fast-Track\3. Project Work\Sentinel Project\Resource Files Sentinel Project\RF11. Project-sentinal-gpu-training-of-model-main\Project-sentinal-gpu-training-of-model-main\data\sft\holdout s3://sentinel-prod-data-271357389569/data/sft/holdout/ --only-show-errors
+==> Uploading dataset to s3://sentinel-prod-data-<AWS_ACCOUNT_ID>/data/sft/holdout/
+$ aws s3 sync ./data\sft\holdout s3://sentinel-prod-data-<AWS_ACCOUNT_ID>/data/sft/holdout/ --only-show-errors
 
 ==> terraform apply (sqs, VPC, ALB, ECS Fargate, CloudWatch, SNS)
-$ terraform -chdir=D:\Euron\Work and Learn Super 30\Fast-Track\3. Project Work\Sentinel Project\Resource Files Sentinel Project\RF11. Project-sentinal-gpu-training-of-model-main\Project-sentinal-gpu-training-of-model-main\infra apply -auto-approve -input=false -var=region=ap-southeast-2 -var=project=sentinel -var=environment=prod -var=stream_backend=sqs -var=image_tag=d90887d640
+$ terraform -chdir=./infra apply -auto-approve -input=false -var=region=ap-southeast-2 -var=project=sentinel -var=environment=prod -var=stream_backend=sqs -var=image_tag=d90887d640
 data.aws_availability_zones.available: Reading...
 data.aws_iam_policy_document.ecs_tasks_assume: Reading...
 data.aws_iam_policy_document.ecs_tasks_assume: Read complete after 0s [id=1077804475]
@@ -610,8 +610,8 @@ aws_ecr_repository.this["xgboost"]: Refreshing state... [id=sentinel-prod/xgboos
 aws_ecr_repository.this["ui"]: Refreshing state... [id=sentinel-prod/ui]
 data.aws_caller_identity.me: Reading...
 aws_ecr_repository.this["stream"]: Refreshing state... [id=sentinel-prod/stream]
-data.aws_caller_identity.me: Read complete after 0s [id=271357389569]
-aws_s3_bucket.data: Refreshing state... [id=sentinel-prod-data-271357389569]
+data.aws_caller_identity.me: Read complete after 0s [id=<AWS_ACCOUNT_ID>]
+aws_s3_bucket.data: Refreshing state... [id=sentinel-prod-data-<AWS_ACCOUNT_ID>]
 data.aws_availability_zones.available: Read complete after 1s [id=ap-southeast-2]
 
 Terraform used the selected providers to generate the following execution
@@ -633,7 +633,7 @@ Terraform will perform the following actions:
               + "s3:ListBucket",
             ]
           + resources = [
-              + "arn:aws:s3:::sentinel-prod-data-271357389569",
+              + "arn:aws:s3:::sentinel-prod-data-<AWS_ACCOUNT_ID>",
             ]
         }
       + statement {
@@ -641,7 +641,7 @@ Terraform will perform the following actions:
               + "s3:GetObject",
             ]
           + resources = [
-              + "arn:aws:s3:::sentinel-prod-data-271357389569/*",
+              + "arn:aws:s3:::sentinel-prod-data-<AWS_ACCOUNT_ID>/*",
             ]
         }
       + statement {
@@ -1498,7 +1498,7 @@ Terraform will perform the following actions:
   + resource "aws_s3_bucket_public_access_block" "data" {
       + block_public_acls       = true
       + block_public_policy     = true
-      + bucket                  = "sentinel-prod-data-271357389569"
+      + bucket                  = "sentinel-prod-data-<AWS_ACCOUNT_ID>"
       + id                      = (known after apply)
       + ignore_public_acls      = true
       + restrict_public_buckets = true
@@ -1506,7 +1506,7 @@ Terraform will perform the following actions:
 
   # aws_s3_bucket_server_side_encryption_configuration.data will be created
   + resource "aws_s3_bucket_server_side_encryption_configuration" "data" {
-      + bucket = "sentinel-prod-data-271357389569"
+      + bucket = "sentinel-prod-data-<AWS_ACCOUNT_ID>"
       + id     = (known after apply)
 
       + rule {
@@ -1891,9 +1891,9 @@ Changes to Outputs:
   + flow_url             = (known after apply)
   + kinesis_streams      = {}
   + model_urls           = {
-      + lora  = "http://149.36.0.206:8000"
-      + qlora = "http://149.36.0.206:8002"
-      + xgb   = "http://149.36.0.206:8001"
+      + lora  = "http://<HYPERSTACK_VM_IP>:8000"
+      + qlora = "http://<HYPERSTACK_VM_IP>:8002"
+      + xgb   = "http://<HYPERSTACK_VM_IP>:8001"
     }
   + services             = [
       + "sentinel-prod-app",
@@ -1916,7 +1916,7 @@ aws_vpc.this: Creating...
 aws_iam_role.task: Creating...
 aws_sns_topic.actions: Creating...
 aws_sns_topic.alerts: Creating...
-aws_s3_bucket_public_access_block.data: Creation complete after 2s [id=sentinel-prod-data-271357389569]
+aws_s3_bucket_public_access_block.data: Creation complete after 2s [id=sentinel-prod-data-<AWS_ACCOUNT_ID>]
 aws_ssm_parameter.secret["control-key"]: Creating...
 aws_iam_role.task: Creation complete after 2s [id=sentinel-prod-task]
 aws_s3_bucket_server_side_encryption_configuration.data: Creating...
@@ -1926,11 +1926,11 @@ aws_cloudwatch_log_group.container_insights: Creation complete after 2s [id=/aws
 aws_cloudwatch_log_group.app["stream"]: Creating...
 aws_ssm_parameter.secret["model-api-key"]: Creation complete after 3s [id=/sentinel-prod/model-api-key]
 aws_cloudwatch_log_group.app["ui"]: Creating...
-aws_s3_bucket_server_side_encryption_configuration.data: Creation complete after 1s [id=sentinel-prod-data-271357389569]
+aws_s3_bucket_server_side_encryption_configuration.data: Creation complete after 1s [id=sentinel-prod-data-<AWS_ACCOUNT_ID>]
 aws_ecr_lifecycle_policy.this["ui"]: Creating...
-aws_sns_topic.alerts: Creation complete after 3s [id=arn:aws:sns:ap-southeast-2:271357389569:sentinel-prod-alerts]
+aws_sns_topic.alerts: Creation complete after 3s [id=arn:aws:sns:ap-southeast-2:<AWS_ACCOUNT_ID>:sentinel-prod-alerts]
 aws_ecr_lifecycle_policy.this["stream"]: Creating...
-aws_sns_topic.actions: Creation complete after 4s [id=arn:aws:sns:ap-southeast-2:271357389569:sentinel-prod-fraud-actions]
+aws_sns_topic.actions: Creation complete after 4s [id=arn:aws:sns:ap-southeast-2:<AWS_ACCOUNT_ID>:sentinel-prod-fraud-actions]
 aws_ecr_lifecycle_policy.this["xgboost"]: Creating...
 aws_cloudwatch_log_group.app["xgboost"]: Creation complete after 2s [id=/ecs/sentinel-prod/xgboost]
 aws_iam_role_policy_attachment.execution: Creating...
@@ -1952,7 +1952,7 @@ aws_vpc.this: Still creating... [10s elapsed]
 aws_sqs_queue.this["decisions"]: Still creating... [10s elapsed]
 aws_sqs_queue.this["transactions"]: Still creating... [10s elapsed]
 aws_ecs_cluster.this: Still creating... [10s elapsed]
-aws_vpc.this: Creation complete after 16s [id=vpc-0f06628e0122fde2a]
+aws_vpc.this: Creation complete after 16s [id=vpc-<redacted>]
 aws_internet_gateway.this: Creating...
 aws_subnet.public[0]: Creating...
 aws_subnet.public[1]: Creating...
@@ -1961,12 +1961,12 @@ aws_lb_target_group.stream: Creating...
 aws_security_group.alb: Creating...
 aws_internet_gateway.this: Creation complete after 2s [id=igw-092759b65af85ac2b]
 aws_route_table.public: Creating...
-aws_ecs_cluster.this: Creation complete after 14s [id=arn:aws:ecs:ap-southeast-2:271357389569:cluster/sentinel-prod]
-aws_lb_target_group.stream: Creation complete after 4s [id=arn:aws:elasticloadbalancing:ap-southeast-2:271357389569:targetgroup/sentinel-prod-stream/3594b0b0c74efe93]
+aws_ecs_cluster.this: Creation complete after 14s [id=arn:aws:ecs:ap-southeast-2:<AWS_ACCOUNT_ID>:cluster/sentinel-prod]
+aws_lb_target_group.stream: Creation complete after 4s [id=arn:aws:elasticloadbalancing:ap-southeast-2:<AWS_ACCOUNT_ID>:targetgroup/sentinel-prod-stream/3594b0b0c74efe93]
 aws_sqs_queue.this["transactions"]: Still creating... [20s elapsed]
 aws_sqs_queue.this["decisions"]: Still creating... [20s elapsed]
 aws_route_table.public: Creation complete after 3s [id=rtb-0f841311ba62fda05]
-aws_lb_target_group.ui: Creation complete after 5s [id=arn:aws:elasticloadbalancing:ap-southeast-2:271357389569:targetgroup/sentinel-prod-ui/5c84e954dbb5901b]
+aws_lb_target_group.ui: Creation complete after 5s [id=arn:aws:elasticloadbalancing:ap-southeast-2:<AWS_ACCOUNT_ID>:targetgroup/sentinel-prod-ui/5c84e954dbb5901b]
 aws_security_group.alb: Creation complete after 5s [id=sg-03157a2c2d0f03caa]
 aws_security_group.app: Creating...
 aws_subnet.public[0]: Still creating... [10s elapsed]
@@ -1977,8 +1977,8 @@ aws_subnet.public[0]: Creation complete after 13s [id=subnet-0472b8499dc82fb14]
 aws_route_table_association.public[1]: Creating...
 aws_route_table_association.public[0]: Creating...
 aws_lb.this: Creating...
-aws_sqs_queue.this["decisions"]: Creation complete after 29s [id=https://sqs.ap-southeast-2.amazonaws.com/271357389569/sentinel-prod-decisions]
-aws_sqs_queue.this["transactions"]: Creation complete after 29s [id=https://sqs.ap-southeast-2.amazonaws.com/271357389569/sentinel-prod-transactions]
+aws_sqs_queue.this["decisions"]: Creation complete after 29s [id=https://sqs.ap-southeast-2.amazonaws.com/<AWS_ACCOUNT_ID>/sentinel-prod-decisions]
+aws_sqs_queue.this["transactions"]: Creation complete after 29s [id=https://sqs.ap-southeast-2.amazonaws.com/<AWS_ACCOUNT_ID>/sentinel-prod-transactions]
 data.aws_iam_policy_document.task: Reading...
 aws_cloudwatch_metric_alarm.stream_lag: Creating...
 data.aws_iam_policy_document.task: Read complete after 0s [id=3698835140]
@@ -2002,19 +2002,19 @@ aws_lb.this: Still creating... [1m40s elapsed]
 aws_lb.this: Still creating... [1m50s elapsed]
 aws_lb.this: Still creating... [2m0s elapsed]
 aws_lb.this: Still creating... [2m10s elapsed]
-aws_lb.this: Creation complete after 2m16s [id=arn:aws:elasticloadbalancing:ap-southeast-2:271357389569:loadbalancer/app/sentinel-prod/a1912f62f330dc9d]
+aws_lb.this: Creation complete after 2m16s [id=arn:aws:elasticloadbalancing:ap-southeast-2:<AWS_ACCOUNT_ID>:loadbalancer/app/sentinel-prod/a1912f62f330dc9d]
 aws_cloudwatch_dashboard.this: Creating...
 aws_cloudwatch_metric_alarm.alb_5xx: Creating...
 aws_cloudwatch_metric_alarm.dashboard_unhealthy: Creating...
 aws_lb_listener.http: Creating...
-aws_lb_listener.http: Creation complete after 1s [id=arn:aws:elasticloadbalancing:ap-southeast-2:271357389569:listener/app/sentinel-prod/a1912f62f330dc9d/0f48447280235b0a]
+aws_lb_listener.http: Creation complete after 1s [id=arn:aws:elasticloadbalancing:ap-southeast-2:<AWS_ACCOUNT_ID>:listener/app/sentinel-prod/a1912f62f330dc9d/0f48447280235b0a]
 aws_lb_listener_rule.live: Creating...
 aws_cloudwatch_metric_alarm.alb_5xx: Creation complete after 1s [id=sentinel-prod-alb-5xx]
 aws_cloudwatch_metric_alarm.dashboard_unhealthy: Creation complete after 1s [id=sentinel-prod-dashboard-unhealthy]
-aws_lb_listener_rule.live: Creation complete after 1s [id=arn:aws:elasticloadbalancing:ap-southeast-2:271357389569:listener-rule/app/sentinel-prod/a1912f62f330dc9d/0f48447280235b0a/c87f3e04011d7d46]
+aws_lb_listener_rule.live: Creation complete after 1s [id=arn:aws:elasticloadbalancing:ap-southeast-2:<AWS_ACCOUNT_ID>:listener-rule/app/sentinel-prod/a1912f62f330dc9d/0f48447280235b0a/c87f3e04011d7d46]
 aws_ecs_service.app: Creating...
 aws_cloudwatch_dashboard.this: Creation complete after 3s [id=sentinel-prod]
-aws_ecs_service.app: Creation complete after 3s [id=arn:aws:ecs:ap-southeast-2:271357389569:service/sentinel-prod/sentinel-prod-app]
+aws_ecs_service.app: Creation complete after 3s [id=arn:aws:ecs:ap-southeast-2:<AWS_ACCOUNT_ID>:service/sentinel-prod/sentinel-prod-app]
 aws_cloudwatch_metric_alarm.task_cpu: Creating...
 aws_cloudwatch_metric_alarm.task_memory: Creating...
 aws_cloudwatch_metric_alarm.task_cpu: Creation complete after 1s [id=sentinel-prod-task-cpu-high]
@@ -2025,24 +2025,24 @@ Apply complete! Resources: 47 added, 0 changed, 0 destroyed.
 
 Outputs:
 
-actions_topic_arn = "arn:aws:sns:ap-southeast-2:271357389569:sentinel-prod-fraud-actions"
-alerts_topic_arn = "arn:aws:sns:ap-southeast-2:271357389569:sentinel-prod-alerts"
-analytics_api = "http://sentinel-prod-2058399715.ap-southeast-2.elb.amazonaws.com/live/api/summary?minutes=60"
+actions_topic_arn = "arn:aws:sns:ap-southeast-2:<AWS_ACCOUNT_ID>:sentinel-prod-fraud-actions"
+alerts_topic_arn = "arn:aws:sns:ap-southeast-2:<AWS_ACCOUNT_ID>:sentinel-prod-alerts"
+analytics_api = "http://sentinel-prod-<alb-id>.ap-southeast-2.elb.amazonaws.com/live/api/summary?minutes=60"
 cloudwatch_dashboard = "https://ap-southeast-2.console.aws.amazon.com/cloudwatch/home?region=ap-southeast-2#dashboards/dashboard/sentinel-prod"
 cluster = "sentinel-prod"
-dashboard_url = "http://sentinel-prod-2058399715.ap-southeast-2.elb.amazonaws.com"
-data_bucket = "sentinel-prod-data-271357389569"
+dashboard_url = "http://sentinel-prod-<alb-id>.ap-southeast-2.elb.amazonaws.com"
+data_bucket = "sentinel-prod-data-<AWS_ACCOUNT_ID>"
 ecr = {
-  "stream" = "271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/stream"
-  "ui" = "271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/ui"
-  "xgboost" = "271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/xgboost"
+  "stream" = "<AWS_ACCOUNT_ID>.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/stream"
+  "ui" = "<AWS_ACCOUNT_ID>.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/ui"
+  "xgboost" = "<AWS_ACCOUNT_ID>.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/xgboost"
 }
-flow_url = "http://sentinel-prod-2058399715.ap-southeast-2.elb.amazonaws.com/live/flow"
+flow_url = "http://sentinel-prod-<alb-id>.ap-southeast-2.elb.amazonaws.com/live/flow"
 kinesis_streams = {}
 model_urls = {
-  "lora" = "http://149.36.0.206:8000"
-  "qlora" = "http://149.36.0.206:8002"
-  "xgb" = "http://149.36.0.206:8001"
+  "lora" = "http://<HYPERSTACK_VM_IP>:8000"
+  "qlora" = "http://<HYPERSTACK_VM_IP>:8002"
+  "xgb" = "http://<HYPERSTACK_VM_IP>:8001"
 }
 services = [
   "sentinel-prod-app",
@@ -2055,16 +2055,16 @@ sqs_queues = {
 ==> Waiting for the ECS Fargate service to become stable (~3-5 min)
 
 ==> SENTINEL is deployed
-  dashboard_url          http://sentinel-prod-2058399715.ap-southeast-2.elb.amazonaws.com
-  flow_url               http://sentinel-prod-2058399715.ap-southeast-2.elb.amazonaws.com/live/flow
-  analytics_api          http://sentinel-prod-2058399715.ap-southeast-2.elb.amazonaws.com/live/api/summary?minutes=60
+  dashboard_url          http://sentinel-prod-<alb-id>.ap-southeast-2.elb.amazonaws.com
+  flow_url               http://sentinel-prod-<alb-id>.ap-southeast-2.elb.amazonaws.com/live/flow
+  analytics_api          http://sentinel-prod-<alb-id>.ap-southeast-2.elb.amazonaws.com/live/api/summary?minutes=60
   cloudwatch_dashboard   https://ap-southeast-2.console.aws.amazon.com/cloudwatch/home?region=ap-southeast-2#dashboards/dashboard/sentinel-prod
   sqs_queues             {'decisions': 'sentinel-prod-decisions', 'transactions': 'sentinel-prod-transactions'}
-  model_urls             {'lora': 'http://149.36.0.206:8000', 'qlora': 'http://149.36.0.206:8002', 'xgb': 'http://149.36.0.206:8001'}
+  model_urls             {'lora': 'http://<HYPERSTACK_VM_IP>:8000', 'qlora': 'http://<HYPERSTACK_VM_IP>:8002', 'xgb': 'http://<HYPERSTACK_VM_IP>:8001'}
   Open the dashboard -> Live Flow -> 'Start auto traffic' to send transactions.
 
 === PART 2: scripts/ops.py status ===
-$ terraform -chdir=D:\Euron\Work and Learn Super 30\Fast-Track\3. Project Work\Sentinel Project\Resource Files Sentinel Project\RF11. Project-sentinal-gpu-training-of-model-main\Project-sentinal-gpu-training-of-model-main\infra init -input=false -reconfigure -backend-config=bucket=sentinel-tfstate-271357389569-ap-southeast-2 -backend-config=key=sentinel/prod/terraform.tfstate -backend-config=region=ap-southeast-2 -backend-config=encrypt=true -backend-config=use_lockfile=true
+$ terraform -chdir=./infra init -input=false -reconfigure -backend-config=bucket=sentinel-tfstate-<AWS_ACCOUNT_ID>-ap-southeast-2 -backend-config=key=sentinel/prod/terraform.tfstate -backend-config=region=ap-southeast-2 -backend-config=encrypt=true -backend-config=use_lockfile=true
 Initializing the backend...
 
 Successfully configured the backend "s3"! Terraform will automatically
@@ -2085,12 +2085,12 @@ Terraform has been successfully initialized!
 +---------+------------+----------+---------------------+----------+
 |  1      |  COMPLETED |  1       |  sentinel-prod-app  |  ACTIVE  |
 +---------+------------+----------+---------------------+----------+
-  dashboard_url          http://sentinel-prod-2058399715.ap-southeast-2.elb.amazonaws.com
-  flow_url               http://sentinel-prod-2058399715.ap-southeast-2.elb.amazonaws.com/live/flow
-  analytics_api          http://sentinel-prod-2058399715.ap-southeast-2.elb.amazonaws.com/live/api/summary?minutes=60
+  dashboard_url          http://sentinel-prod-<alb-id>.ap-southeast-2.elb.amazonaws.com
+  flow_url               http://sentinel-prod-<alb-id>.ap-southeast-2.elb.amazonaws.com/live/flow
+  analytics_api          http://sentinel-prod-<alb-id>.ap-southeast-2.elb.amazonaws.com/live/api/summary?minutes=60
   cloudwatch_dashboard   https://ap-southeast-2.console.aws.amazon.com/cloudwatch/home?region=ap-southeast-2#dashboards/dashboard/sentinel-prod
   sqs_queues             {'decisions': 'sentinel-prod-decisions', 'transactions': 'sentinel-prod-transactions'}
-  model_urls             {'lora': 'http://149.36.0.206:8000', 'qlora': 'http://149.36.0.206:8002', 'xgb': 'http://149.36.0.206:8001'}
+  model_urls             {'lora': 'http://<HYPERSTACK_VM_IP>:8000', 'qlora': 'http://<HYPERSTACK_VM_IP>:8002', 'xgb': 'http://<HYPERSTACK_VM_IP>:8001'}
   Open the dashboard -> Live Flow -> 'Start auto traffic' to send transactions.
 
 
@@ -2098,7 +2098,7 @@ Terraform has been successfully initialized!
 -- sentinel-prod-transactions --
 {
     "Attributes": {
-        "QueueArn": "arn:aws:sqs:ap-southeast-2:271357389569:sentinel-prod-transactions",
+        "QueueArn": "arn:aws:sqs:ap-southeast-2:<AWS_ACCOUNT_ID>:sentinel-prod-transactions",
         "ApproximateNumberOfMessages": "0",
         "ApproximateNumberOfMessagesNotVisible": "0",
         "ApproximateNumberOfMessagesDelayed": "0",
@@ -2116,7 +2116,7 @@ Terraform has been successfully initialized!
 -- sentinel-prod-decisions --
 {
     "Attributes": {
-        "QueueArn": "arn:aws:sqs:ap-southeast-2:271357389569:sentinel-prod-decisions",
+        "QueueArn": "arn:aws:sqs:ap-southeast-2:<AWS_ACCOUNT_ID>:sentinel-prod-decisions",
         "ApproximateNumberOfMessages": "42",
         "ApproximateNumberOfMessagesNotVisible": "0",
         "ApproximateNumberOfMessagesDelayed": "0",
@@ -2137,7 +2137,7 @@ Terraform has been successfully initialized!
 2026-12-06T05:13:12.560000+00:00 stream/stream/f5c3c431390e42f5889633b773ecef19 INFO:     Waiting for application startup.
 2026-12-06T05:13:13.248000+00:00 stream/stream/f5c3c431390e42f5889633b773ecef19 INFO:     Application startup complete.
 2026-12-06T05:13:13.249000+00:00 stream/stream/f5c3c431390e42f5889633b773ecef19 INFO:     Uvicorn running on http://0.0.0.0:8003 (Press CTRL+C to quit)
-2026-12-06T05:13:13.269000+00:00 stream/stream/f5c3c431390e42f5889633b773ecef19 2026-12-06 05:13:13,269 | INFO | sentinel.processor | Consuming SQS https://sqs.ap-southeast-2.amazonaws.com/271357389569/sentinel-prod-transactions (champion=xgboost)
+2026-12-06T05:13:13.269000+00:00 stream/stream/f5c3c431390e42f5889633b773ecef19 2026-12-06 05:13:13,269 | INFO | sentinel.processor | Consuming SQS https://sqs.ap-southeast-2.amazonaws.com/<AWS_ACCOUNT_ID>/sentinel-prod-transactions (champion=xgboost)
 2026-12-06T05:13:18.047000+00:00 stream/stream/f5c3c431390e42f5889633b773ecef19 INFO:     10.40.1.38:61658 - "GET /live/health HTTP/1.1" 200 OK
 2026-12-06T05:13:40.701000+00:00 stream/stream/f5c3c431390e42f5889633b773ecef19 INFO:     127.0.0.1:48164 - "GET /live/health HTTP/1.1" 200 OK
 2026-12-06T05:13:47.910000+00:00 stream/stream/f5c3c431390e42f5889633b773ecef19 INFO:     10.40.1.38:39116 - "GET /live/health HTTP/1.1" 200 OK
@@ -2145,7 +2145,7 @@ Terraform has been successfully initialized!
 2026-12-06T05:14:10.468000+00:00 stream/stream/f5c3c431390e42f5889633b773ecef19 INFO:     10.40.1.38:30658 - "GET /live/api/flow?since=0 HTTP/1.1" 200 OK
 2026-12-06T05:14:10.696000+00:00 stream/stream/f5c3c431390e42f5889633b773ecef19 INFO:     127.0.0.1:38596 - "GET /live/health HTTP/1.1" 200 OK
 2026-12-06T05:14:11.287000+00:00 stream/stream/f5c3c431390e42f5889633b773ecef19 INFO:     10.40.1.38:30644 - "GET /live/api/system HTTP/1.1" 200 OK
-2026-12-06T05:14:14.411000+00:00 stream/stream/f5c3c431390e42f5889633b773ecef19 2026-12-06 05:14:14,411 | INFO | sentinel_stream.generator | Dataset replay: 13889 rows (73 fraud) from s3://sentinel-prod-data-271357389569/data/sft/holdout
+2026-12-06T05:14:14.411000+00:00 stream/stream/f5c3c431390e42f5889633b773ecef19 2026-12-06 05:14:14,411 | INFO | sentinel_stream.generator | Dataset replay: 13889 rows (73 fraud) from s3://sentinel-prod-data-<AWS_ACCOUNT_ID>/data/sft/holdout
 2026-12-06T05:14:14.489000+00:00 stream/stream/f5c3c431390e42f5889633b773ecef19 INFO:     10.40.1.38:30644 - "POST /live/api/inject HTTP/1.1" 200 OK
 2026-12-06T05:14:15.003000+00:00 stream/stream/f5c3c431390e42f5889633b773ecef19 2026-12-06 05:14:15,003 | INFO | sentinel.producer | Auto traffic ON at 3.0 tx/s
 2026-12-06T05:14:15.004000+00:00 stream/stream/f5c3c431390e42f5889633b773ecef19 INFO:     10.40.1.38:30644 - "POST /live/api/producer HTTP/1.1" 200 OK
@@ -2164,7 +2164,7 @@ Terraform has been successfully initialized!
 2026-12-06T05:13:13.554000+00:00 ui/ui/f5c3c431390e42f5889633b773ecef19   You can now view your Streamlit app in your browser.
 2026-12-06T05:13:13.554000+00:00 ui/ui/f5c3c431390e42f5889633b773ecef19   Local URL: http://localhost:8501
 2026-12-06T05:13:13.554000+00:00 ui/ui/f5c3c431390e42f5889633b773ecef19   Network URL: http://10.40.1.145:8501
-2026-12-06T05:13:13.554000+00:00 ui/ui/f5c3c431390e42f5889633b773ecef19   External URL: http://16.176.200.63:8501
+2026-12-06T05:13:13.554000+00:00 ui/ui/f5c3c431390e42f5889633b773ecef19   External URL: http://<ECS_TASK_PUBLIC_IP>:8501
 ---GH CI---
 
 ✓ main deploy · 47610781532

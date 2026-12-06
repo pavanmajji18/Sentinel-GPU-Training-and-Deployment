@@ -7,7 +7,7 @@
       "base_model": "Qwen/Qwen2.5-0.5B-Instruct",
       "method": "lora",
       "device": "NVIDIA RTX A4000",
-      "host": "daring-einstein",
+      "host": "hyperstack-gpu-vm",
       "train_runtime_s": 870.7,
       "train_loss": 0.3166058680770413,
       "train_rows": 4818,
@@ -358,7 +358,7 @@
       "train_rows": 72050,
       "train_fraud": 438,
       "train_runtime_s": 159.0,
-      "host": "daring-einstein",
+      "host": "hyperstack-gpu-vm",
       "xgboost": "3.4.1",
       "device": "cuda"
     },
@@ -458,7 +458,7 @@
       "base_model": "Qwen/Qwen2.5-0.5B-Instruct",
       "method": "qlora",
       "device": "NVIDIA RTX A4000",
-      "host": "daring-einstein",
+      "host": "hyperstack-gpu-vm",
       "train_runtime_s": 1187.1,
       "train_loss": 0.3462330396009597,
       "train_rows": 4818,
@@ -809,7 +809,7 @@
       "train_rows": 72050,
       "train_fraud": 438,
       "train_runtime_s": 12.6,
-      "host": "DESKTOP-01LQRQB",
+      "host": "local-workstation",
       "xgboost": "3.4.1"
     },
     "calibration": {

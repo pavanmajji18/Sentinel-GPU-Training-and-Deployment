@@ -3,7 +3,7 @@
 #  1. system packages (python3-venv, pip, tmux, curl)
 #  2. ~/sentinel/.venv with CUDA PyTorch (falls back to an older CUDA build if the driver is old)
 #  3. project requirements
-#  4. SFT data from Supabase (needs .env) + Qwen and test-model weights, so class time needs no downloads
+#  4. SFT data from Supabase (needs .env) + Qwen and test-model weights, pre-cached for offline/reproducible runs
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ok()   { echo -e "\033[32m[ok]\033[0m $*"; }

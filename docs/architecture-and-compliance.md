@@ -1,6 +1,6 @@
 # Project SENTINEL — System Architecture, Streaming Design & Compliance Controls
 
-**Deployment Snapshot:** `2026-12-06` · **AWS Region:** `ap-southeast-2` (Sydney) · **Event Bus:** Amazon SQS (`TF_VAR_stream_backend=sqs`) · **GPU Host:** Hyperstack NVIDIA RTX A4000 (`149.36.0.206`)
+**Deployment Snapshot:** `2026-12-06` · **AWS Region:** `ap-southeast-2` (Sydney) · **Event Bus:** Amazon SQS (`TF_VAR_stream_backend=sqs`) · **GPU Host:** Hyperstack NVIDIA RTX A4000 (`<HYPERSTACK_VM_IP>`)
 
 ---
 
@@ -46,14 +46,14 @@ flowchart LR
 
 | Layer | Component | Implementation Details |
 |---|---|---|
-| **VPC & Networking** | `vpc-0f06628e0122fde2a` | Dedicated `10.40.0.0/16` VPC across `ap-southeast-2a` (`10.40.0.0/24`) & `ap-southeast-2b` (`10.40.1.0/24`), Internet Gateway, no VPC peering, no shared subnets. |
+| **VPC & Networking** | `vpc-<redacted>` | Dedicated `10.40.0.0/16` VPC across `ap-southeast-2a` (`10.40.0.0/24`) & `ap-southeast-2b` (`10.40.1.0/24`), Internet Gateway, no VPC peering, no shared subnets. |
 | **Ingress & Routing** | ALB `sentinel-prod` | HTTP `:80` listener with 300s idle timeout for Streamlit WebSockets; default `/` forwards to UI target group (`:8501`), priority-10 rule `/live` & `/live/*` forwards to Stream target group (`:8003`). |
 | **Compute** | ECS Fargate `sentinel-prod-app` | Single task (`1024` CPU / `2048` MiB RAM, X86_64 Linux) in cluster `sentinel-prod`, deployment circuit breaker + rollback enabled, `minimum_healthy_percent=0` / `maximum_percent=100` to prevent dual-writer SQLite contention, ECS Exec enabled. |
 | **Container Registry** | Amazon ECR | Private repositories `sentinel-prod/ui`, `sentinel-prod/stream`, `sentinel-prod/xgboost` with scan-on-push and 10-image lifecycle expiration. |
 | **Event Bus (SQS)** | Amazon SQS | `sentinel-prod-transactions` & `sentinel-prod-decisions` standard queues with `24h` retention (`86400s`), `256 KiB` max message size, `sqs_managed_sse_enabled = true`. |
-| **Data & Secrets** | S3 + SSM Parameter Store | `sentinel-prod-data-271357389569` (AES256 SSE, public access blocked) stores `holdout/*.jsonl.gz`; `/sentinel-prod/model-api-key` and `/sentinel-prod/control-key` stored as `SecureString` and injected at task startup. |
+| **Data & Secrets** | S3 + SSM Parameter Store | `sentinel-prod-data-<AWS_ACCOUNT_ID>` (AES256 SSE, public access blocked) stores `holdout/*.jsonl.gz`; `/sentinel-prod/model-api-key` and `/sentinel-prod/control-key` stored as `SecureString` and injected at task startup. |
 | **Observability** | CloudWatch + SNS | Container Insights (`Performance`), log groups `/ecs/sentinel-prod/{ui,stream,xgboost}` (14-day retention), custom namespace `Sentinel/prod`, 7 metric alarms routing to `sentinel-prod-alerts`, and `BLOCK` events routed to `sentinel-prod-fraud-actions`. |
-| **CI/CD** | GitHub Actions + OIDC | `ci.yml` runs 4 pytest suites + Terraform checks; `deploy.yml` assumes `arn:aws:iam::271357389569:role/sentinel-github-deploy` via `token.actions.githubusercontent.com` OIDC (no static AWS keys in GitHub). |
+| **CI/CD** | GitHub Actions + OIDC | `ci.yml` runs 4 pytest suites + Terraform checks; `deploy.yml` assumes `arn:aws:iam::<AWS_ACCOUNT_ID>:role/sentinel-github-deploy` via `token.actions.githubusercontent.com` OIDC (no static AWS keys in GitHub). |
 
 ---
 
@@ -119,19 +119,19 @@ sequenceDiagram
 | **Network & Account Isolation** | Dedicated VPC `10.40.0.0/16`; Fargate SG `sentinel-prod-app` permits inbound `:8501` and `:8003` **only** from `sentinel-prod-alb` SG; `ops.py check` enforces zero name collisions and VPC quota checks prior to deployment. | `infra/network.tf`, `scripts/ops.py` |
 | **Encryption at Rest & Secrets Hygiene** | S3 buckets enforce AES256 SSE and `block_public_acls/policy`, `ignore_public_acls`, `restrict_public_buckets`; SQS queues enforce `sqs_managed_sse_enabled = true`; API and control keys live in SSM `SecureString` (`/sentinel-prod/*`); UI locks connection fields (`UI_LOCK_CONNECTIONS=1`). | `infra/ecs.tf`, `infra/kinesis.tf`, `infra/bootstrap/main.tf` |
 | **API Authentication** | Hyperstack `/score` and `/stats` validate `X-API-Key` using constant-time `hmac.compare_digest`; stream `/live/api/producer` and `/live/api/inject` validate `X-Control-Key` using `hmac.compare_digest`; Hyperstack firewall exposes only TCP `22, 8000, 8001, 8002`. | `sentinel/infer.py`, `xgboost_benchmark/server.py`, `stream/sentinel_stream/api.py` |
-| **Least-Privilege IAM & OIDC** | No long-lived AWS keys in GitHub. `sentinel-github-deploy` trusts only `repo:pavanmajji18/Sentinel-GPU-Training-and-Deployment:ref:refs/heads/main` and `:environment:production`. ECS task policy scopes `cloudwatch:PutMetricData` via `StringEquals cloudwatch:namespace = "Sentinel/prod"`, exact S3 bucket ARNs, and exact SQS queue ARNs. | `infra/bootstrap/main.tf`, `infra/ecs.tf` |
+| **Least-Privilege IAM & OIDC** | No long-lived AWS keys in GitHub. `sentinel-github-deploy` trusts only `repo:<owner>/Sentinel-GPU-Training-and-Deployment:ref:refs/heads/main` and `:environment:production`. ECS task policy scopes `cloudwatch:PutMetricData` via `StringEquals cloudwatch:namespace = "Sentinel/prod"`, exact S3 bucket ARNs, and exact SQS queue ARNs. | `infra/bootstrap/main.tf`, `infra/ecs.tf` |
 | **Deterministic Auditability** | Every decision emits structured JSON (`transaction_id`, `fraud_probability`, `decision`, `confidence`, `reason_codes`, `explanation`), persists per-model predictions in SQLite, and forwards full payloads to `sentinel-prod-decisions`. | `sentinel/infer.py`, `stream/sentinel_stream/store.py` |
-| **AWS Free Plan SCP Compliance** | `ap-southeast-2` home-region pinning and `stream_backend=sqs` bypass SCP blocks on non-home regions and Kinesis while preserving encryption, IAM scoping, and monitoring alarms. | `.env`, `docs/execution-logs/aws-sqs-deployment-summary.txt` |
+| **AWS Free Plan SCP Compliance** | `ap-southeast-2` home-region pinning and `stream_backend=sqs` bypass SCP blocks on non-home regions and Kinesis while preserving encryption, IAM scoping, and monitoring alarms. | `infra/variables.tf`, `docs/execution-logs/aws-sqs-deployment-summary.txt` |
 
-### Implemented System vs. Enterprise Production Target Boundary
+### Implemented System vs. Enterprise Production Target Boundary (Planned / Roadmap)
 
-To maintain rigorous engineering accuracy for audit and architecture reviews, the table below delineates what is **implemented and verified today** from the **v1.0 enterprise production target** described in the SENTINEL Client Requirements & Architecture documents:
+To maintain rigorous engineering accuracy for audit and architecture reviews, the table below delineates what is **implemented and verified today** from the **enterprise production target architecture (Planned / Roadmap)**:
 
-| Dimension | Implemented & Verified (`2026-12-06`) | Target Production Architecture (Roadmap) |
+| Dimension | Implemented & Verified (`2026-12-06`) | Target Production Architecture (Planned / Roadmap) |
 |---|---|---|
-| **Model Hosting & Data Boundary** | Hyperstack RTX A4000 VM over HTTP + `X-API-Key` (`149.36.0.206:8000-8002`) | Private AWS SageMaker / Multi-AZ EKS GPU pools behind VPC endpoints & PrivateLink (strict zero data egress) |
-| **Event Transport** | Amazon SQS (`ap-southeast-2`, 24h retention, SSE-SQS) or Kinesis (1 shard) | Multi-partition/multi-shard Kinesis or MSK with DLQs, durable checkpoints, and immutable S3 audit lake |
+| **Model Hosting & Data Boundary** | Hyperstack RTX A4000 VM over HTTP + `X-API-Key` (`<HYPERSTACK_VM_IP>:8000-8002`) | Private AWS SageMaker / Multi-AZ EKS GPU pools behind VPC endpoints & PrivateLink (strict zero data egress + end-to-end TLS) |
+| **Event Transport** | Amazon SQS (`ap-southeast-2`, 24h retention, SSE-SQS) verified live; Kinesis (`ap-south-1` default) verified via `moto` | Multi-partition/multi-shard Kinesis or MSK with DLQs, durable checkpoints, and immutable S3 audit lake |
 | **Feature State & Storage** | Prebuilt `fmt-v1` prompts + SQLite WAL in Fargate task | Point-in-time online feature store (ElastiCache Redis) + Aurora PostgreSQL |
 | **Explanations & Alignment** | 9-logit multi-task classifier + deterministic reason-code templates | CPT -> SFT -> DPO + explicit supporting-feature factual grounding gate |
-| **Downstream Actions & Failure Policy** | `BLOCK_AND_ALERT` on decisions queue + SNS topic; fail-closed to `REVIEW` | Idempotent card-control gateway with acknowledgements, reconciliation, and caller-side amount-tiered degradation ladder |
+| **Downstream Actions & Failure Policy** | `BLOCK_AND_ALERT` / `STEP_UP_AUTH` action payloads emitted on decisions queue + SNS topic; fail-closed to `REVIEW` | Downstream OTP gateway, analyst case-management queue, and idempotent card-control gateway with acknowledgements, reconciliation, and caller-side amount-tiered degradation ladder |
 | **Shadow Isolation** | Concurrent `ThreadPoolExecutor` join in `score_batch()` (slow challenger can delay batch) | Asynchronous decoupled shadow fan-out with strict champion SLA deadlines |

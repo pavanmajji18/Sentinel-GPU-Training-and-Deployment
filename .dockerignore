@@ -6,7 +6,6 @@ output/
 **/__pycache__/
 **/.pytest_cache/
 *.docx
-.euron/
 ui/
 xgboost_benchmark/
 tests/

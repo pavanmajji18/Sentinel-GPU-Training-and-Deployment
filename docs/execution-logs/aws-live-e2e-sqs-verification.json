@@ -1,6 +1,6 @@
 {
   "verified_at_utc": "2026-12-06T05:14:30Z",
-  "alb_base_url": "http://sentinel-prod-2058399715.ap-southeast-2.elb.amazonaws.com",
+  "alb_base_url": "http://sentinel-prod-<alb-id>.ap-southeast-2.elb.amazonaws.com",
   "stream_backend": "sqs",
   "region": "ap-southeast-2",
   "inject_response": {

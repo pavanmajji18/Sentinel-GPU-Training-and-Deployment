@@ -5,7 +5,7 @@
   OK   terraform found
   OK   docker found
   OK   GitHub CLI logged in (CI/CD variables + secrets will be set)
-  OK   AWS identity arn:aws:iam::271357389569:user/pavan-dev  region ap-southeast-2
+  OK   AWS identity arn:aws:iam::<AWS_ACCOUNT_ID>:user/<iam-user>  region ap-southeast-2
   OK   Hyperstack LoRA reachable on :8000
   OK   Hyperstack XGBoost reachable on :8001
   OK   Hyperstack QLoRA reachable on :8002
@@ -16,9 +16,9 @@
 
 === 2. Stream & SQS Unit Tests (stream/tests) (exit=0) ===
 ============================= test session starts =============================
-platform win32 -- Python 3.14.5, pytest-9.1.1, pluggy-1.6.0 -- C:\Users\pavan\AppData\Local\Python\pythoncore-3.14-64\python.exe
+platform win32 -- Python 3.14.5, pytest-9.1.1, pluggy-1.6.0 -- <python-exe>
 cachedir: .pytest_cache
-rootdir: D:\Euron\Work and Learn Super 30\Fast-Track\3. Project Work\Sentinel Project\Resource Files Sentinel Project\RF11. Project-sentinal-gpu-training-of-model-main\Project-sentinal-gpu-training-of-model-main\stream
+rootdir: ./stream
 configfile: pytest.ini
 plugins: platformdirs-4.14.5, anyio-4.16.0, langsmith-0.9.0
 collecting ... collected 20 items
@@ -49,9 +49,9 @@ tests/test_stream.py::test_sqs_bus_and_processor_unit PASSED             [100%]
 
 === 3. XGBoost Benchmark Tests (xgboost_benchmark/tests) (exit=0) ===
 ============================= test session starts =============================
-platform win32 -- Python 3.14.5, pytest-9.1.1, pluggy-1.6.0 -- C:\Users\pavan\AppData\Local\Python\pythoncore-3.14-64\python.exe
+platform win32 -- Python 3.14.5, pytest-9.1.1, pluggy-1.6.0 -- <python-exe>
 cachedir: .pytest_cache
-rootdir: D:\Euron\Work and Learn Super 30\Fast-Track\3. Project Work\Sentinel Project\Resource Files Sentinel Project\RF11. Project-sentinal-gpu-training-of-model-main\Project-sentinal-gpu-training-of-model-main
+rootdir: .
 configfile: pytest.ini
 plugins: platformdirs-4.14.5, anyio-4.16.0, langsmith-0.9.0
 collecting ... collected 5 items
@@ -67,9 +67,9 @@ tests\test_xgb.py::test_server_endpoints PASSED                          [100%]
 
 === 4. Dashboard Headless Tests (ui/tests) (exit=0) ===
 ============================= test session starts =============================
-platform win32 -- Python 3.14.5, pytest-9.1.1, pluggy-1.6.0 -- C:\Users\pavan\AppData\Local\Python\pythoncore-3.14-64\python.exe
+platform win32 -- Python 3.14.5, pytest-9.1.1, pluggy-1.6.0 -- <python-exe>
 cachedir: .pytest_cache
-rootdir: D:\Euron\Work and Learn Super 30\Fast-Track\3. Project Work\Sentinel Project\Resource Files Sentinel Project\RF11. Project-sentinal-gpu-training-of-model-main\Project-sentinal-gpu-training-of-model-main
+rootdir: .
 configfile: pytest.ini
 plugins: platformdirs-4.14.5, anyio-4.16.0, langsmith-0.9.0
 collecting ... collected 2 items
@@ -82,9 +82,9 @@ ui/tests/test_ui.py::test_live_scoring_and_batch SKIPPED (set UI_TES...) [100%]
 
 === 5. LLM Data, Metrics & Inference Tests (tests -m 'not smoke') (exit=0) ===
 ============================= test session starts =============================
-platform win32 -- Python 3.14.5, pytest-9.1.1, pluggy-1.6.0 -- C:\Users\pavan\AppData\Local\Python\pythoncore-3.14-64\python.exe
+platform win32 -- Python 3.14.5, pytest-9.1.1, pluggy-1.6.0 -- <python-exe>
 cachedir: .pytest_cache
-rootdir: D:\Euron\Work and Learn Super 30\Fast-Track\3. Project Work\Sentinel Project\Resource Files Sentinel Project\RF11. Project-sentinal-gpu-training-of-model-main\Project-sentinal-gpu-training-of-model-main
+rootdir: .
 configfile: pytest.ini
 plugins: platformdirs-4.14.5, anyio-4.16.0, langsmith-0.9.0
 collecting ... collected 15 items / 2 deselected / 13 selected

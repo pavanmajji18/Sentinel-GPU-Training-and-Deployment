@@ -1,49 +1,79 @@
-# Euron Code (local memory and findings; rules and commands stay in git)
-.euron/cache/
-.euron/knowledge/
-.euron/security/
-.euron/settings.local.json
-
-# Secrets
+# Secrets and local environment files (strictly preserve .env.example)
 .env
 .env.*
+.env*
 !.env.example
 *.pem
 *.key
 id_rsa*
+id_ed25519*
+*.ppk
+*.p12
+*.pfx
 credentials.json
+*.tfvars
+terraform.tfvars*
 
-# OS and editors
+# OS and IDE directories
 .DS_Store
 Thumbs.db
 .idea/
 .vscode/*
 !.vscode/extensions.json
 *.swp
+*.swo
 
-# Logs
+# Logs and local databases
 *.log
 logs/
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
 
-# Python / ML artifacts
+# Python, caches, and build outputs
 .venv/
+venv/
+env/
 __pycache__/
-*.pyc
+*.py[cod]
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+.ipynb_checkpoints/
+*.egg-info/
+.eggs/
+dist/
+build/
+.tox/
+.coverage
+htmlcov/
+
+# Datasets and model weights / checkpoints (xgboost_benchmark/artifacts/ IS intentionally committed)
 data/
 output/
+xgboost_benchmark/data/
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.onnx
+*.gguf
+*.ckpt
+*.h5
+*.pkl
+*.joblib
+*.ubj
 
-# Client documents (confidential)
+# Local documents
 *.docx
 
-# XGBoost benchmark local data (artifacts/ IS committed)
-xgboost_benchmark/data/
-
-# Terraform
+# Terraform local state and cache (infra/**/.terraform.lock.hcl IS committed)
 .terraform/
 *.tfstate
 *.tfstate.*
 *.tfplan
 crash.log
 .terraform.tfstate.lock.info
-# infra/**/.terraform.lock.hcl IS committed

@@ -1,6 +1,6 @@
 # XGBoost benchmark (runs on your machine)
 
-The gradient-boosting baseline the LLM must beat (CRD OBJ-04: PR-AUC uplift ≥ +0.03).
+The gradient-boosting baseline the LLM must beat (acceptance target OBJ-04: PR-AUC uplift ≥ +0.03).
 It uses the **same splits, the same fmt-v1 prompts, and the same protocol** as the LLM: every feature is
 parsed from the prompt text (`features.py`), early-stopping + Platt calibration + thresholds come from
 validation (REVIEW: recall ≥ 0.85, BLOCK: precision ≥ 0.70), and metrics are frozen-threshold on holdout.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run ON the VM any time: one-screen health check of everything the class needs.
+# Run ON the VM any time: one-screen health check of GPU runtime, dependencies, data, and model APIs.
 #   bash hyperstack/check.sh            # quick checks
 #   bash hyperstack/check.sh --full     # + GPU forward pass with Qwen and the test suite
 cd "$(dirname "$0")/.."

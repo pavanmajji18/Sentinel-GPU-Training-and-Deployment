@@ -3,17 +3,17 @@
     "actions_topic_arn": {
       "sensitive": false,
       "type": "string",
-      "value": "arn:aws:sns:ap-southeast-2:271357389569:sentinel-prod-fraud-actions"
+      "value": "arn:aws:sns:ap-southeast-2:<AWS_ACCOUNT_ID>:sentinel-prod-fraud-actions"
     },
     "alerts_topic_arn": {
       "sensitive": false,
       "type": "string",
-      "value": "arn:aws:sns:ap-southeast-2:271357389569:sentinel-prod-alerts"
+      "value": "arn:aws:sns:ap-southeast-2:<AWS_ACCOUNT_ID>:sentinel-prod-alerts"
     },
     "analytics_api": {
       "sensitive": false,
       "type": "string",
-      "value": "http://sentinel-prod-2058399715.ap-southeast-2.elb.amazonaws.com/live/api/summary?minutes=60"
+      "value": "http://sentinel-prod-<alb-id>.ap-southeast-2.elb.amazonaws.com/live/api/summary?minutes=60"
     },
     "cloudwatch_dashboard": {
       "sensitive": false,
@@ -28,12 +28,12 @@
     "dashboard_url": {
       "sensitive": false,
       "type": "string",
-      "value": "http://sentinel-prod-2058399715.ap-southeast-2.elb.amazonaws.com"
+      "value": "http://sentinel-prod-<alb-id>.ap-southeast-2.elb.amazonaws.com"
     },
     "data_bucket": {
       "sensitive": false,
       "type": "string",
-      "value": "sentinel-prod-data-271357389569"
+      "value": "sentinel-prod-data-<AWS_ACCOUNT_ID>"
     },
     "ecr": {
       "sensitive": false,
@@ -46,15 +46,15 @@
         }
       ],
       "value": {
-        "stream": "271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/stream",
-        "ui": "271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/ui",
-        "xgboost": "271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/xgboost"
+        "stream": "<AWS_ACCOUNT_ID>.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/stream",
+        "ui": "<AWS_ACCOUNT_ID>.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/ui",
+        "xgboost": "<AWS_ACCOUNT_ID>.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/xgboost"
       }
     },
     "flow_url": {
       "sensitive": false,
       "type": "string",
-      "value": "http://sentinel-prod-2058399715.ap-southeast-2.elb.amazonaws.com/live/flow"
+      "value": "http://sentinel-prod-<alb-id>.ap-southeast-2.elb.amazonaws.com/live/flow"
     },
     "kinesis_streams": {
       "sensitive": false,
@@ -75,9 +75,9 @@
         }
       ],
       "value": {
-        "lora": "http://149.36.0.206:8000",
-        "qlora": "http://149.36.0.206:8002",
-        "xgb": "http://149.36.0.206:8001"
+        "lora": "http://<HYPERSTACK_VM_IP>:8000",
+        "qlora": "http://<HYPERSTACK_VM_IP>:8002",
+        "xgb": "http://<HYPERSTACK_VM_IP>:8001"
       }
     },
     "services": {
@@ -164,20 +164,20 @@
     "desiredCount": 1,
     "runningCount": 1,
     "launchType": "FARGATE",
-    "taskDefinition": "arn:aws:ecs:ap-southeast-2:271357389569:task-definition/sentinel-prod-app:2"
+    "taskDefinition": "arn:aws:ecs:ap-southeast-2:<AWS_ACCOUNT_ID>:task-definition/sentinel-prod-app:2"
   },
   "ecr_repositories": [
     {
       "repositoryName": "sentinel-prod/xgboost",
-      "repositoryUri": "271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/xgboost"
+      "repositoryUri": "<AWS_ACCOUNT_ID>.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/xgboost"
     },
     {
       "repositoryName": "sentinel-prod/ui",
-      "repositoryUri": "271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/ui"
+      "repositoryUri": "<AWS_ACCOUNT_ID>.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/ui"
     },
     {
       "repositoryName": "sentinel-prod/stream",
-      "repositoryUri": "271357389569.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/stream"
+      "repositoryUri": "<AWS_ACCOUNT_ID>.dkr.ecr.ap-southeast-2.amazonaws.com/sentinel-prod/stream"
     }
   ]
 }

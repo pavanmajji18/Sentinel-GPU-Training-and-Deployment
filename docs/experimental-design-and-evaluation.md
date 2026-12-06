@@ -1,6 +1,6 @@
 # Project SENTINEL — Experimental Design, Training Results & Model Decision Report
 
-**Execution Date:** `2026-12-06` · **Hardware:** Hyperstack NVIDIA RTX A4000 (`daring-einstein`, 16 GB VRAM) · **Dataset:** Supabase `sentinel-data/training/sft/*`
+**Execution Date:** `2026-12-06` · **Hardware:** Hyperstack NVIDIA RTX A4000 (`16 GB VRAM`) · **Dataset:** Supabase `sentinel-data/training/sft/*`
 
 ---
 
@@ -42,8 +42,8 @@ Project SENTINEL evaluates whether parameter-efficient fine-tuning of a compact 
 |---|---|---:|---:|---:|---|---|
 | **LoRA** | `20261206-033349-lora-hyperstack` | **870.7 s** (14.5 min) | `0.3166` | **2.4 GiB** | `a = 0.5586`, `b = -3.2349` | `0.0940` / `0.2935` |
 | **QLoRA** | `20261206-035610-qlora-hyperstack` | **1,187.1 s** (19.8 min) | `0.3462` | **2.6 GiB** | `a = 0.5742`, `b = -3.2220` | `0.0728` / `0.2821` |
-| **XGBoost (GPU)** | `xgb` (`daring-einstein`) | **159.0 s** (2.6 min) | — | CUDA | `a = 0.6218`, `b = -1.1936` | `0.0563` / `0.6249` |
-| **XGBoost (CPU)** | `xgboost_benchmark/artifacts` | **12.6 s** (`DESKTOP-01LQRQB`) | — | CPU | `a = 0.6481`, `b = -1.2506` | `0.0516` / `0.6017` |
+| **XGBoost (GPU)** | `xgb` (`Hyperstack GPU`) | **159.0 s** (2.6 min) | — | CUDA | `a = 0.6218`, `b = -1.1936` | `0.0563` / `0.6249` |
+| **XGBoost (CPU)** | `xgboost_benchmark/artifacts` | **12.6 s** (`Local CPU Workstation`) | — | CPU | `a = 0.6481`, `b = -1.2506` | `0.0516` / `0.6017` |
 
 ### Validation Split (`14,061` rows, `89` fraud = `0.63%`)
 
@@ -79,7 +79,7 @@ Project SENTINEL evaluates whether parameter-efficient fine-tuning of a compact 
 
 ---
 
-## 3. Live Inference Latency & Batch Benchmark (`149.36.0.206`)
+## 3. Live Inference Latency & Batch Benchmark (`<HYPERSTACK_VM_IP>`)
 
 Measured via authenticated HTTP calls (`X-API-Key`) to the running Hyperstack endpoints (1 warmup + 10 single-transaction calls on `SCN_003`, plus a 200-row stratified holdout batch with `fraud_ratio=0.3`, `seed=1`, `60` fraud / `140` genuine):
 
@@ -87,7 +87,7 @@ Measured via authenticated HTTP calls (`X-API-Key`) to the running Hyperstack en
 |---|---:|---:|---:|
 | **Server Latency p50 (single txn)** | **13.39 ms** | 25.03 ms | 77.52 ms |
 | **Server Latency p99 (single txn)** | **13.78 ms** | 25.73 ms | 79.68 ms |
-| **Client-to-VM RTT p50 (India -> Hyperstack)** | 373.02 ms | 369.55 ms | 477.08 ms |
+| **Client-to-VM RTT p50 (Remote Client -> Hyperstack)** | 373.02 ms | 369.55 ms | 477.08 ms |
 | **200-Row Batch Total / Per-Txn** | 2,753.0 ms (**13.77 ms/txn**) | 5,172.2 ms (**25.86 ms/txn**) | 6,613.2 ms (**33.07 ms/txn**) |
 | **200-Row Recall (REVIEW+BLOCK)** | 81.67% | 83.33% | **85.00%** |
 | **200-Row Precision (REVIEW+BLOCK)** | 96.08% | 96.15% | **96.23%** |

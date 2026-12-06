@@ -1,6 +1,6 @@
 {
   "measured_at_utc": "2026-12-06T04:55:00Z",
-  "target_host": "149.36.0.206 (Hyperstack NVIDIA RTX A4000)",
+  "target_host": "<HYPERSTACK_VM_IP> (Hyperstack NVIDIA RTX A4000)",
   "endpoints": {
     "lora": ":8000",
     "xgb": ":8001",
